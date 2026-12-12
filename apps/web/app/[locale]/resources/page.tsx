@@ -248,7 +248,7 @@ export default function TraineeResourceLibraryPage() {
             return (
               <div
                 key={item.id}
-                className="group relative bg-white border border-slate-200/45 rounded-3xl overflow-hidden shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_0_34px_rgba(0,122,61,0.16)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+                className="group relative bg-white border border-slate-200/45 rounded-3xl overflow-hidden shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_0_38px_rgba(0,122,61,0.16)] hover:border-[#008E48]/35 transition-[border-color,box-shadow] duration-300 flex flex-col justify-between"
               >
                 {/* Branded As-Sunnah Emerald Cover Preview */}
                 <button
@@ -336,7 +336,7 @@ export default function TraineeResourceLibraryPage() {
                       type="button"
                       onClick={() => handleAccess(item.id, "download")}
                       disabled={Boolean(isProcessing)}
-                      className="px-3 py-2 rounded-xl border border-slate-200/80 bg-[#F7FAF8] hover:bg-[#E2F5EB] hover:text-[#006648] hover:border-[#008E48]/35 text-[#0F2920] text-xs sm:text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-95 text-center cursor-pointer min-h-[42px] disabled:opacity-60"
+                      className="px-3 py-2 rounded-xl border border-slate-200/80 bg-[#F7FAF8] hover:bg-[#E2F5EB] hover:text-[#006648] hover:border-[#008E48]/35 text-[#0F2920] text-xs sm:text-sm font-semibold transition-colors duration-200 active:scale-[0.985] text-center cursor-pointer min-h-[42px] disabled:opacity-60"
                     >
                       {isProcessing === `${item.id}-download`
                         ? "..."

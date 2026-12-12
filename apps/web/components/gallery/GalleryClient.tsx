@@ -644,7 +644,7 @@ export default function GalleryClient({
                                   return (
                                     <div
                                       key={video.id}
-                                      className="group text-left bg-white rounded-3xl border border-slate-200/45 shadow-[0_0_28px_rgba(0,122,61,0.095)] hover:shadow-[0_0_38px_rgba(0,122,61,0.16)] hover:-translate-y-0.5 overflow-hidden flex flex-col hover:border-[#008E48]/30 transition-all duration-300"
+                                      className="group text-left bg-white rounded-3xl border border-slate-200/45 shadow-[0_0_28px_rgba(0,122,61,0.095)] hover:shadow-[0_0_38px_rgba(0,122,61,0.16)] overflow-hidden flex flex-col hover:border-[#008E48]/35 transition-[border-color,box-shadow] duration-300"
                                     >
                                       {isPlayingInline ? (
                                         <>

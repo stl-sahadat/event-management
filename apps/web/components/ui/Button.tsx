@@ -46,7 +46,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       secondary:
         "btn-glint-primary bg-[var(--color-secondary)] text-white hover:brightness-95 active:brightness-90 shadow-sm",
       outline:
-        "border border-[var(--color-border)] bg-white text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-surface)] hover:-translate-y-0.5",
+        "border border-[var(--color-border)] bg-white text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-surface)] hover:shadow-sm",
       ghost:
         "bg-transparent text-[var(--color-foreground)] hover:bg-[var(--color-primary-surface)] hover:text-[var(--color-primary-text)]",
       destructive:

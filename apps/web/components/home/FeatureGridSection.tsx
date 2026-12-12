@@ -64,17 +64,26 @@ export default function FeatureGridSection() {
           {features.map((feature) => (
             <article
               key={feature.num}
-              className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative overflow-hidden flex flex-col justify-between p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#008E48]/30 hover:shadow-[0_14px_34px_rgba(0,122,61,0.13)]"
+              className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative overflow-hidden flex flex-col justify-between p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#008E48]/40 hover:shadow-[0_0_40px_rgba(0,122,61,0.16)]"
             >
+              {/* Top Emerald-Gold Hairline & Ambient Spotlight on Hover (Zero Box Movement) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-8 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#008E48]/55 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(520px_circle_at_85%_0%,rgba(0,142,72,0.06),transparent_65%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              />
               {/* Delicate Inner Islamic Geometric Pattern matching section backdrop */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 pattern-islamic opacity-50 transition-opacity duration-500 group-hover:opacity-85 [mask-image:radial-gradient(circle_at_85%_15%,black_0%,transparent_72%)]"
+                className="pointer-events-none absolute inset-0 pattern-islamic opacity-45 transition-opacity duration-500 group-hover:opacity-80 [mask-image:radial-gradient(circle_at_85%_15%,black_0%,transparent_72%)]"
               />
               <div className="relative z-10">
                 {/* Top Index Row: emerald numeral badge */}
                 <div className="flex items-center justify-between gap-4 mb-5">
-                  <span className="inline-flex items-center justify-center min-w-[3rem] h-10 px-3 rounded-xl bg-brand-800 text-ivory text-lg sm:text-xl font-bold font-sans shadow-xs transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:bg-brand-700 group-hover:ring-2 group-hover:ring-amber-400/45">
+                  <span className="inline-flex items-center justify-center min-w-[3rem] h-10 px-3 rounded-xl bg-brand-800 text-ivory text-lg sm:text-xl font-bold font-sans shadow-xs transition-[background-color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-[#006648] group-hover:ring-2 group-hover:ring-[#F4A340]/55 group-hover:shadow-[0_4px_14px_rgba(0,122,61,0.28)]">
                     {feature.num}
                   </span>
                 </div>

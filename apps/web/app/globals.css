@@ -352,7 +352,6 @@ a.inline-flex[class*="rounded-"] {
     0 1px 2px rgba(0, 102, 72, 0.04),
     inset 0 1px 0 rgba(255, 255, 255, 0.75);
   transition:
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
     color 260ms ease,
     border-color 260ms ease,
     background 280ms ease,
@@ -360,17 +359,16 @@ a.inline-flex[class*="rounded-"] {
 }
 
 .btn-sweep-emerald:hover {
-  transform: translateY(-1.5px);
-  background: linear-gradient(180deg, #E3F6EB 0%, #D3EFE0 100%);
-  border-color: rgba(0, 142, 72, 0.52);
+  background: linear-gradient(180deg, #E2F6EB 0%, #D0EEDF 100%);
+  border-color: rgba(0, 142, 72, 0.55);
   color: #00542B;
   box-shadow:
-    0 8px 18px -6px rgba(0, 122, 61, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 6px 18px -6px rgba(0, 122, 61, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .btn-sweep-emerald:active {
-  transform: translateY(0) scale(0.985);
+  transform: scale(0.988);
   box-shadow: 0 2px 6px rgba(0, 122, 61, 0.12);
 }
 
@@ -471,7 +469,7 @@ a.inline-flex[class*="rounded-"] {
 }
 
 .btn-glint-primary:hover {
-  transform: translateY(-1.5px);
+  filter: brightness(1.04);
 }
 
 .btn-glint-primary:hover::after {
@@ -479,7 +477,7 @@ a.inline-flex[class*="rounded-"] {
 }
 
 .btn-glint-primary:active {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.988);
 }
 
 /* Tactile 3D Glass Social Pill & Spring Orbit Footer Links */
