@@ -1,0 +1,84 @@
+{
+  "name": "event-management",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "guard:anti-mock": "node scripts/anti-mock-guard.js",
+    "guard:tests": "node scripts/guard-tests.mjs",
+    "test:security": "npx playwright test --config=tests/security/playwright.config.ts",
+    "build": "node scripts/anti-mock-guard.js && turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test:cov": "npm --workspace=apps/api run test:cov",
+    "test:spikes": "vitest run spikes",
+    "openapi:generate": "ts-node scripts/generate-openapi.ts",
+    "openapi:check": "ts-node scripts/generate-openapi.ts --check",
+    "circular:canary": "node scripts/circular-canary.mjs",
+    "circular:openapi-additive": "node scripts/circular-openapi-additive.mjs",
+    "check:circular": "npx --yes madge@8.0.0 --circular --extensions ts --ts-config apps/api/tsconfig.json apps/api/src",
+    "postinstall": "prisma skills sync || exit 0",
+    "contract:emit": "prisma contract emit",
+    "data:prepare": "ts-node scripts/prepare-production-data.ts",
+    "data:rollback": "ts-node scripts/prepare-production-data.ts --rollback",
+    "storage:migrate-s3": "ts-node scripts/migrate-local-to-s3.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": "20.x"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@prisma/cli-engine": "^0.10.0",
+    "@prisma/prisma7": "^7.10.1",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.1",
+    "prettier": "^3.10.1",
+    "prisma": "^8.0.0-rc.34",
+    "ts-node": "^10.9.2",
+    "turbo": "^2.11.12",
+    "typescript": "^6.0.3"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@prisma/orm-postgres": "^8.0.0-rc.24",
+    "adhan": "^4.4.6",
+    "argon2": "^0.45.2",
+    "dotenv": "^18.0.10",
+    "otplib": "^13.6.0",
+    "vite": "^8.3.8"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.5"
+    },
+    "serialize-javascript": "^7.1.4"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true,
+    "prisma@8.0.0-rc.34": true,
+    "esbuild@0.28.2": true,
+    "argon2@0.45.2": true,
+    "msgpackr-extract@3.0.7": true
+  },
+  "packageManager": "npm@10.8.2"
+}

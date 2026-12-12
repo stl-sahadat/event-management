@@ -1,0 +1,1504 @@
+{
+  "siteA": {
+    "url": "https://madrasatussunnah.org/",
+    "pages": {
+      "home": {
+        "url": "https://madrasatussunnah.org/",
+        "label": "home",
+        "screenshots": {
+          "360": "sitea_home_360px.png",
+          "768": "sitea_home_768px.png",
+          "1440": "sitea_home_1440px.png"
+        },
+        "network": {
+          "jsWeight": 515290,
+          "cssWeight": 9749,
+          "imgWeight": 1489281,
+          "fontWeight": 262564,
+          "otherWeight": 1466,
+          "totalRequests": 43,
+          "webpCount": 9,
+          "imgCount": 11
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(51, 51, 51)"
+            },
+            "h1": null,
+            "h2": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "17.28px",
+              "fontWeight": "800",
+              "lineHeight": "25.92px",
+              "color": "rgb(146, 64, 14)"
+            },
+            "h3": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "19.2px",
+              "fontWeight": "800",
+              "lineHeight": "28.8px",
+              "color": "rgb(15, 23, 42)"
+            },
+            "navLink": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(251, 146, 60)"
+            },
+            "button": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(55, 65, 81)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(51, 51, 51)",
+            "rgb(255, 255, 255)",
+            "rgb(251, 146, 60)",
+            "rgb(55, 65, 81)",
+            "rgb(15, 23, 42)",
+            "rgb(146, 64, 14)",
+            "rgb(120, 53, 15)",
+            "rgb(148, 163, 184)",
+            "rgb(30, 41, 59)",
+            "rgb(15, 118, 110)",
+            "rgb(51, 65, 85)",
+            "rgb(153, 246, 228)",
+            "rgb(71, 85, 105)",
+            "rgb(13, 148, 136)"
+          ],
+          "backgrounds": [
+            "rgb(15, 118, 110)",
+            "rgb(255, 255, 255)",
+            "rgb(13, 148, 136)",
+            "rgb(255, 251, 235)",
+            "rgb(180, 83, 9)",
+            "rgb(15, 23, 42)",
+            "rgba(15, 23, 42, 0.5)",
+            "rgb(20, 184, 166)",
+            "rgba(255, 255, 255, 0.65)",
+            "rgb(204, 251, 241)",
+            "rgb(248, 250, 252)",
+            "rgb(240, 253, 250)"
+          ],
+          "borders": [
+            "rgb(251, 146, 60)",
+            "rgb(229, 231, 235) rgb(229, 231, 235) rgb(226, 232, 240)",
+            "rgb(252, 211, 77) rgb(252, 211, 77) rgb(252, 211, 77) rgb(217, 119, 6)",
+            "rgb(226, 232, 240)",
+            "rgb(13, 148, 136)",
+            "rgb(13, 148, 136) rgb(226, 232, 240) rgb(226, 232, 240)",
+            "rgb(226, 232, 240) rgb(226, 232, 240) rgb(13, 148, 136)",
+            "rgb(153, 246, 228)"
+          ],
+          "containerWidth": "1120px",
+          "libs": ["AOS", "Swiper", "jQuery"],
+          "keyframes": [
+            "bounce",
+            "marquee",
+            "zoomIn",
+            "marquee",
+            "navDrop",
+            "hmAdmissionEnter",
+            "hmAdmissionPulse",
+            "hmBlink"
+          ],
+          "transitions": [
+            "0.3s",
+            "0.4s",
+            "transform 0.5s",
+            "opacity 0.3s",
+            "color 0.3s",
+            "background 0.3s",
+            "width 0.3s",
+            "max-height 0.4s",
+            "transform 0.3s, box-shadow 0.3s",
+            "background 0.18s, transform 0.18s, box-shadow 0.18s",
+            "transform 0.18s",
+            "transform 1.2s",
+            "0.25s",
+            "0.2s",
+            "transform 0.2s, box-shadow 0.2s"
+          ],
+          "headerPos": "static",
+          "hasTopBar": true,
+          "sections": [
+            {
+              "tag": "section",
+              "heading": "ভর্তির আবেদন বর্তমানে বন্ধ",
+              "className": "hm-hero"
+            },
+            {
+              "tag": "section",
+              "heading": "কেন মাদরাসাতুস সুন্নাহ",
+              "className": "hm-section"
+            },
+            {
+              "tag": "section",
+              "heading": "যে কারণে মাদরাসাতুস সুন্নাহ অনন্য",
+              "className": "hm-section hm-section--tint"
+            },
+            {
+              "tag": "section",
+              "heading": "মাদরাসার সুযোগ-সুবিধাসমূহ",
+              "className": "hm-section"
+            },
+            {
+              "tag": "section",
+              "heading": "চেয়ারম্যানের বাণী",
+              "className": "hm-section hm-chair"
+            },
+            {
+              "tag": "section",
+              "heading": "আমাদের সাথে যোগাযোগ",
+              "className": "hm-section"
+            },
+            {
+              "tag": "section",
+              "heading": "আমাদের শাখাসমূহ",
+              "className": "hm-section hm-section--tint hm-branch"
+            }
+          ]
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      },
+      "contact": {
+        "url": "https://madrasatussunnah.org/contact",
+        "label": "contact",
+        "screenshots": {
+          "360": "sitea_contact_360px.png",
+          "768": "sitea_contact_768px.png",
+          "1440": "sitea_contact_1440px.png"
+        },
+        "network": {
+          "jsWeight": 526458,
+          "cssWeight": 9749,
+          "imgWeight": 20709,
+          "fontWeight": 305700,
+          "otherWeight": 5659,
+          "totalRequests": 39,
+          "webpCount": 0,
+          "imgCount": 3
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(51, 51, 51)"
+            },
+            "h1": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "36px",
+              "fontWeight": "800",
+              "lineHeight": "54px",
+              "color": "rgb(15, 118, 110)"
+            },
+            "h2": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "48px",
+              "fontWeight": "800",
+              "lineHeight": "48px",
+              "color": "rgb(15, 118, 110)"
+            },
+            "h3": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "28px",
+              "color": "rgb(31, 41, 55)"
+            },
+            "navLink": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(251, 146, 60)"
+            },
+            "button": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(55, 65, 81)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(51, 51, 51)",
+            "rgb(255, 255, 255)",
+            "rgb(251, 146, 60)",
+            "rgb(55, 65, 81)",
+            "rgb(15, 118, 110)",
+            "rgb(100, 116, 139)",
+            "rgb(13, 148, 136)",
+            "rgb(31, 41, 55)",
+            "rgb(75, 85, 99)",
+            "rgb(107, 114, 128)",
+            "rgb(234, 88, 12)",
+            "rgb(37, 99, 235)",
+            "rgb(156, 163, 175)",
+            "rgb(17, 94, 89)"
+          ],
+          "backgrounds": [
+            "oklch(0.985 0.002 247.839)",
+            "rgb(15, 118, 110)",
+            "rgb(255, 255, 255)",
+            "rgb(13, 148, 136)",
+            "rgb(249, 250, 251)",
+            "rgb(204, 251, 241)",
+            "rgb(255, 237, 213)",
+            "rgb(219, 234, 254)",
+            "rgb(240, 253, 244)",
+            "rgb(18, 32, 54)"
+          ],
+          "borders": [
+            "rgb(251, 146, 60)",
+            "rgb(20, 184, 166)",
+            "rgb(249, 115, 22)",
+            "rgb(59, 130, 246)",
+            "rgb(229, 231, 235)",
+            "rgb(209, 213, 219)",
+            "rgba(255, 255, 255, 0.1)",
+            "rgba(255, 255, 255, 0.1) rgb(229, 231, 235) rgb(229, 231, 235)"
+          ],
+          "containerWidth": "100%",
+          "libs": ["AOS", "Swiper", "jQuery"],
+          "keyframes": [
+            "bounce",
+            "marquee",
+            "zoomIn",
+            "marquee",
+            "navDrop",
+            "fadeZoomUp"
+          ],
+          "transitions": [
+            "0.3s",
+            "0.4s",
+            "transform 0.5s",
+            "opacity 0.3s",
+            "color 0.3s",
+            "background 0.3s",
+            "width 0.3s",
+            "max-height 0.4s",
+            "transform 0.3s, box-shadow 0.3s",
+            "transform 1.2s",
+            "color 0.18s, padding-left 0.18s",
+            "color 0.18s",
+            "0.18s"
+          ],
+          "headerPos": "static",
+          "hasTopBar": true,
+          "sections": [
+            {
+              "tag": "section",
+              "heading": "আমাদের সাথে যোগাযোগ",
+              "className": "py-6 bg-gray-50"
+            },
+            {
+              "tag": "section",
+              "heading": "আমাদের শাখাসমূহ",
+              "className": "bg-[#F0FDF4] py-16 md:py-24 aos-init"
+            }
+          ]
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      },
+      "notices": {
+        "url": "https://madrasatussunnah.org/notices",
+        "label": "notices",
+        "screenshots": {
+          "360": "sitea_notices_360px.png",
+          "768": "sitea_notices_768px.png",
+          "1440": "sitea_notices_1440px.png"
+        },
+        "network": {
+          "jsWeight": 486094,
+          "cssWeight": 300086,
+          "imgWeight": 320482,
+          "fontWeight": 219428,
+          "otherWeight": 72,
+          "totalRequests": 49,
+          "webpCount": 0,
+          "imgCount": 14
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(51, 51, 51)"
+            },
+            "h1": null,
+            "h2": null,
+            "h3": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "30px",
+              "fontWeight": "600",
+              "lineHeight": "36px",
+              "color": "rgb(31, 41, 55)"
+            },
+            "navLink": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(251, 146, 60)"
+            },
+            "button": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(55, 65, 81)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(51, 51, 51)",
+            "rgb(255, 255, 255)",
+            "rgb(251, 146, 60)",
+            "rgb(55, 65, 81)",
+            "rgb(31, 41, 55)",
+            "rgb(75, 85, 99)",
+            "rgb(169, 184, 201)",
+            "rgb(45, 212, 191)"
+          ],
+          "backgrounds": [
+            "rgb(15, 118, 110)",
+            "rgb(255, 255, 255)",
+            "rgb(13, 148, 136)",
+            "rgb(249, 250, 251)",
+            "rgb(18, 32, 54)"
+          ],
+          "borders": [
+            "rgb(251, 146, 60)",
+            "rgba(255, 255, 255, 0.1)",
+            "rgba(255, 255, 255, 0.1) rgb(229, 231, 235) rgb(229, 231, 235)"
+          ],
+          "containerWidth": "1280px",
+          "libs": ["AOS", "jQuery"],
+          "keyframes": ["bounce", "marquee", "zoomIn", "marquee", "navDrop"],
+          "transitions": [
+            "0.3s",
+            "0.4s",
+            "transform 0.5s",
+            "opacity 0.3s",
+            "color 0.3s",
+            "background 0.3s",
+            "width 0.3s",
+            "max-height 0.4s",
+            "transform 0.3s, box-shadow 0.3s",
+            "color 0.18s, padding-left 0.18s",
+            "color 0.18s",
+            "0.18s"
+          ],
+          "headerPos": "static",
+          "hasTopBar": true,
+          "sections": [
+            {
+              "tag": "section",
+              "heading": "দুঃখিত!",
+              "className": "py-20 bg-gray-50 flex items-center justify-center"
+            }
+          ]
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      },
+      "notice_detail": {
+        "url": "https://madrasatussunnah.org/notice/1",
+        "label": "notice_detail",
+        "screenshots": {
+          "360": "sitea_notice_detail_360px.png",
+          "768": "sitea_notice_detail_768px.png",
+          "1440": "sitea_notice_detail_1440px.png"
+        },
+        "network": {
+          "jsWeight": 31632,
+          "cssWeight": 9749,
+          "imgWeight": 5276,
+          "fontWeight": 219428,
+          "otherWeight": 0,
+          "totalRequests": 14,
+          "webpCount": 0,
+          "imgCount": 1
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(51, 51, 51)"
+            },
+            "h1": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "40px",
+              "fontWeight": "800",
+              "lineHeight": "54px",
+              "color": "rgb(15, 118, 110)"
+            },
+            "h2": null,
+            "h3": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "18.56px",
+              "fontWeight": "700",
+              "lineHeight": "29.696px",
+              "color": "rgb(15, 23, 42)"
+            },
+            "navLink": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(251, 146, 60)"
+            },
+            "button": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(55, 65, 81)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(51, 51, 51)",
+            "rgb(255, 255, 255)",
+            "rgb(251, 146, 60)",
+            "rgb(55, 65, 81)",
+            "rgb(15, 23, 42)",
+            "rgb(15, 118, 110)",
+            "rgb(71, 85, 105)",
+            "rgb(13, 148, 136)",
+            "rgb(169, 184, 201)",
+            "rgb(45, 212, 191)",
+            "rgb(148, 163, 184)"
+          ],
+          "backgrounds": [
+            "rgb(15, 118, 110)",
+            "rgb(255, 255, 255)",
+            "rgb(13, 148, 136)",
+            "rgb(241, 245, 249)",
+            "rgb(18, 32, 54)"
+          ],
+          "borders": [
+            "rgb(251, 146, 60)",
+            "rgb(229, 231, 235) rgb(229, 231, 235) rgb(226, 232, 240)",
+            "rgb(226, 232, 240) rgb(226, 232, 240) rgb(226, 232, 240) rgb(13, 148, 136)",
+            "rgba(255, 255, 255, 0.1)",
+            "rgba(255, 255, 255, 0.1) rgb(229, 231, 235) rgb(229, 231, 235)"
+          ],
+          "containerWidth": "900px",
+          "libs": ["AOS", "jQuery"],
+          "keyframes": ["bounce", "marquee", "zoomIn", "marquee", "navDrop"],
+          "transitions": [
+            "0.3s",
+            "0.4s",
+            "transform 0.5s",
+            "opacity 0.3s",
+            "color 0.3s",
+            "background 0.3s",
+            "width 0.3s",
+            "max-height 0.4s",
+            "transform 0.3s, box-shadow 0.3s",
+            "transform 0.22s, box-shadow 0.22s, border-color 0.22s",
+            "background-color 0.18s, color 0.18s",
+            "transform 0.18s",
+            "color 0.18s, padding-left 0.18s",
+            "color 0.18s",
+            "0.18s"
+          ],
+          "headerPos": "static",
+          "hasTopBar": true,
+          "sections": []
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      },
+      "about": {
+        "url": "https://madrasatussunnah.org/about",
+        "label": "about",
+        "screenshots": {
+          "360": "sitea_about_360px.png",
+          "768": "sitea_about_768px.png",
+          "1440": "sitea_about_1440px.png"
+        },
+        "network": {
+          "jsWeight": 31632,
+          "cssWeight": 9749,
+          "imgWeight": 102484,
+          "fontWeight": 219428,
+          "otherWeight": 0,
+          "totalRequests": 16,
+          "webpCount": 2,
+          "imgCount": 3
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(51, 51, 51)"
+            },
+            "h1": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "48px",
+              "fontWeight": "800",
+              "lineHeight": "48px",
+              "color": "rgb(17, 94, 89)"
+            },
+            "h2": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "30px",
+              "fontWeight": "600",
+              "lineHeight": "36px",
+              "color": "rgb(15, 118, 110)"
+            },
+            "h3": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "24px",
+              "fontWeight": "600",
+              "lineHeight": "32px",
+              "color": "rgb(15, 118, 110)"
+            },
+            "navLink": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(251, 146, 60)"
+            },
+            "button": {
+              "fontFamily": "\"Noto Serif Bengali\", serif",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24px",
+              "color": "rgb(55, 65, 81)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(51, 51, 51)",
+            "rgb(255, 255, 255)",
+            "rgb(251, 146, 60)",
+            "rgb(55, 65, 81)",
+            "rgb(17, 94, 89)",
+            "rgb(75, 85, 99)",
+            "rgb(15, 118, 110)",
+            "rgb(13, 148, 136)",
+            "rgb(31, 41, 55)",
+            "rgb(17, 24, 39)",
+            "rgb(169, 184, 201)",
+            "rgb(45, 212, 191)",
+            "rgb(148, 163, 184)"
+          ],
+          "backgrounds": [
+            "rgb(15, 118, 110)",
+            "rgb(255, 255, 255)",
+            "rgb(13, 148, 136)",
+            "rgb(204, 251, 241)",
+            "rgb(249, 250, 251)",
+            "rgb(240, 253, 244)",
+            "rgb(18, 32, 54)"
+          ],
+          "borders": [
+            "rgb(251, 146, 60)",
+            "rgb(20, 184, 166)",
+            "rgb(13, 148, 136)",
+            "rgb(45, 212, 191)",
+            "rgba(255, 255, 255, 0.1)",
+            "rgba(255, 255, 255, 0.1) rgb(229, 231, 235) rgb(229, 231, 235)"
+          ],
+          "containerWidth": "1280px",
+          "libs": ["AOS", "jQuery"],
+          "keyframes": ["bounce", "marquee", "zoomIn", "marquee", "navDrop"],
+          "transitions": [
+            "0.3s",
+            "0.4s",
+            "transform 0.5s",
+            "opacity 0.3s",
+            "color 0.3s",
+            "background 0.3s",
+            "width 0.3s",
+            "max-height 0.4s",
+            "transform 0.3s, box-shadow 0.3s",
+            "color 0.18s, padding-left 0.18s",
+            "color 0.18s",
+            "0.18s"
+          ],
+          "headerPos": "static",
+          "hasTopBar": true,
+          "sections": [
+            {
+              "tag": "section",
+              "heading": "আমাদের সম্পর্কে",
+              "className": "relative isolate overflow-hidden bg-gradient-to-b "
+            },
+            {
+              "tag": "section",
+              "heading": "আমাদের পথচলা",
+              "className": "bg-white py-16"
+            },
+            {
+              "tag": "section",
+              "heading": "চেয়ারম্যানের বাণী",
+              "className": "from-teal-50 to-white py-16 md:py-24"
+            }
+          ]
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      }
+    },
+    "metrics": {}
+  },
+  "siteB": {
+    "url": "https://assunnahfoundation.org/",
+    "pages": {
+      "home": {
+        "url": "https://assunnahfoundation.org/",
+        "label": "home",
+        "screenshots": {
+          "360": "siteb_home_360px.png",
+          "768": "siteb_home_768px.png",
+          "1440": "siteb_home_1440px.png"
+        },
+        "network": {
+          "jsWeight": 4363860,
+          "cssWeight": 1556366,
+          "imgWeight": 237470,
+          "fontWeight": 479976,
+          "otherWeight": 17188,
+          "totalRequests": 164,
+          "webpCount": 1,
+          "imgCount": 21
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(15, 41, 32)"
+            },
+            "h1": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "70px",
+              "fontWeight": "700",
+              "lineHeight": "70px",
+              "color": "rgb(255, 255, 255)"
+            },
+            "h2": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "36px",
+              "fontWeight": "700",
+              "lineHeight": "50.4px",
+              "color": "rgb(15, 41, 32)"
+            },
+            "h3": null,
+            "navLink": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(0, 0, 0)"
+            },
+            "button": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "24px",
+              "fontWeight": "400",
+              "lineHeight": "normal",
+              "color": "rgb(99, 115, 129)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(15, 41, 32)",
+            "rgb(51, 51, 51)",
+            "rgb(208, 131, 34)",
+            "rgb(99, 115, 129)",
+            "rgba(145, 158, 171, 0.8)",
+            "rgb(0, 142, 72)",
+            "rgb(232, 182, 93)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 59, 48)"
+          ],
+          "backgrounds": [
+            "rgb(255, 255, 255)",
+            "rgb(233, 233, 233)",
+            "rgba(255, 255, 255, 0.875)",
+            "rgba(0, 142, 72, 0.3)",
+            "rgb(248, 222, 158)",
+            "rgb(0, 142, 72)",
+            "rgb(232, 182, 93)",
+            "rgb(238, 242, 240)",
+            "rgba(223, 227, 232, 0.25)",
+            "rgb(206, 245, 227)",
+            "rgb(232, 93, 101)"
+          ],
+          "borders": [
+            "rgba(145, 158, 171, 0.12)",
+            "rgba(145, 158, 171, 0.08)",
+            "rgb(232, 182, 93)",
+            "rgba(145, 158, 171, 0.32)",
+            "rgba(145, 158, 171, 0.2)",
+            "rgb(0, 142, 72)",
+            "rgb(233, 233, 233)"
+          ],
+          "containerWidth": "none",
+          "libs": [],
+          "keyframes": [
+            "yarl__delayed_fadein",
+            "yarl__stroke_opacity",
+            "yarl__thumbnails_thumbnail_fadein",
+            "yarl__thumbnails_thumbnail_fadeout",
+            "swipe-out",
+            "sonner-fade-in",
+            "sonner-fade-out",
+            "sonner-spin",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel"
+          ],
+          "transitions": [
+            "opacity 0.2s linear 0.5s",
+            "opacity var(--yarl__fade_animation_duration,.25s) var(--yarl__fade_animation_timing_function,ease)",
+            "transform 0.4s",
+            "transform 0.4s, opacity 0.4s, height 0.4s, box-shadow 0.2s",
+            "opacity 0.4s, box-shadow 0.2s",
+            "opacity 0.1s, background 0.2s, border-color 0.2s",
+            "opacity 0.4s",
+            "transform 0.5s, opacity 0.2s",
+            "none",
+            "opacity 0.2s, transform 0.2s",
+            "fill 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 250ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1), border-color 250ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "color 200ms cubic-bezier(0.4, 0, 0.2, 1)"
+          ],
+          "headerPos": "sticky",
+          "hasTopBar": true,
+          "sections": [
+            {
+              "tag": "section",
+              "heading": "আস-সুন্নাহ ফাউন্ডেশন",
+              "className": "MuiBox-root css-170rmu6"
+            },
+            {
+              "tag": "section",
+              "heading": "উম্মাহর স্বার্থে, সুন্নাহর সাথে",
+              "className": "MuiBox-root css-1l910td"
+            },
+            {
+              "tag": "section",
+              "heading": "চলমান কার্যক্রমসমূহ",
+              "className": "MuiBox-root css-1vhc6zl"
+            },
+            {
+              "tag": "section",
+              "heading": "অনুদান তহবিলসমূহ",
+              "className": "MuiBox-root css-n9phgw"
+            },
+            {
+              "tag": "section",
+              "heading": "আমাদের কার্যক্রম সম্পর্কে ভিডিও",
+              "className": "MuiBox-root css-1vhc6zl"
+            },
+            {
+              "tag": "section",
+              "heading": "আমাদের সাথে যুক্ত হোন",
+              "className": "MuiBox-root css-1vhc6zl"
+            },
+            {
+              "tag": "section",
+              "heading": "ছবিসমূহ",
+              "className": "MuiBox-root css-1vhc6zl"
+            },
+            {
+              "tag": "section",
+              "heading": "ব্লগসমূহ",
+              "className": "MuiBox-root css-1vhc6zl"
+            },
+            {
+              "tag": "section",
+              "heading": "আমাদের প্রতিষ্ঠান",
+              "className": "MuiBox-root css-1vhc6zl"
+            },
+            {
+              "tag": "section",
+              "heading": "নিয়মিত নিউজলেটার পেতে সাবস্ক্রাইব করুন",
+              "className": "MuiBox-root css-budoz5"
+            },
+            {
+              "tag": "section",
+              "heading": "",
+              "className": ""
+            }
+          ]
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      },
+      "contact": {
+        "url": "https://assunnahfoundation.org/contact",
+        "label": "contact",
+        "screenshots": {
+          "360": "siteb_contact_360px.png",
+          "768": "siteb_contact_768px.png",
+          "1440": "siteb_contact_1440px.png"
+        },
+        "network": {
+          "jsWeight": 4828040,
+          "cssWeight": 1556366,
+          "imgWeight": 477518,
+          "fontWeight": 566248,
+          "otherWeight": 22966,
+          "totalRequests": 193,
+          "webpCount": 8,
+          "imgCount": 24
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(15, 41, 32)"
+            },
+            "h1": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "36px",
+              "fontWeight": "700",
+              "lineHeight": "50.4px",
+              "color": "rgb(255, 255, 255)"
+            },
+            "h2": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "36px",
+              "fontWeight": "700",
+              "lineHeight": "50.4px",
+              "color": "rgb(255, 255, 255)"
+            },
+            "h3": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(15, 41, 32)"
+            },
+            "navLink": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(0, 0, 0)"
+            },
+            "button": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "24px",
+              "fontWeight": "400",
+              "lineHeight": "normal",
+              "color": "rgb(99, 115, 129)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(15, 41, 32)",
+            "rgb(51, 51, 51)",
+            "rgb(208, 131, 34)",
+            "rgb(99, 115, 129)",
+            "rgba(145, 158, 171, 0.8)",
+            "rgb(0, 142, 72)",
+            "rgb(232, 182, 93)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 59, 48)",
+            "rgb(128, 128, 128)",
+            "rgb(28, 37, 46)"
+          ],
+          "backgrounds": [
+            "rgb(255, 255, 255)",
+            "rgb(233, 233, 233)",
+            "rgba(255, 255, 255, 0.875)",
+            "rgba(0, 142, 72, 0.3)",
+            "rgb(248, 222, 158)",
+            "rgb(0, 142, 72)",
+            "rgb(249, 250, 251)",
+            "rgb(238, 242, 240)",
+            "rgb(232, 182, 93)",
+            "rgba(255, 255, 255, 0.62)",
+            "rgb(15, 41, 32)"
+          ],
+          "borders": [
+            "rgba(145, 158, 171, 0.12)",
+            "rgba(145, 158, 171, 0.08)",
+            "rgb(232, 182, 93)",
+            "rgba(145, 158, 171, 0.2)",
+            "rgb(15, 41, 32) rgb(15, 41, 32) rgba(145, 158, 171, 0.2)"
+          ],
+          "containerWidth": "none",
+          "libs": [],
+          "keyframes": [
+            "yarl__delayed_fadein",
+            "yarl__stroke_opacity",
+            "yarl__thumbnails_thumbnail_fadein",
+            "yarl__thumbnails_thumbnail_fadeout",
+            "swipe-out",
+            "sonner-fade-in",
+            "sonner-fade-out",
+            "sonner-spin",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel"
+          ],
+          "transitions": [
+            "opacity 0.2s linear 0.5s",
+            "opacity var(--yarl__fade_animation_duration,.25s) var(--yarl__fade_animation_timing_function,ease)",
+            "transform 0.4s",
+            "transform 0.4s, opacity 0.4s, height 0.4s, box-shadow 0.2s",
+            "opacity 0.4s, box-shadow 0.2s",
+            "opacity 0.1s, background 0.2s, border-color 0.2s",
+            "opacity 0.4s",
+            "transform 0.5s, opacity 0.2s",
+            "none",
+            "opacity 0.2s, transform 0.2s",
+            "background-color 300ms cubic-bezier(0.4, 0, 0.2, 1), border-color 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "fill 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 250ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1), border-color 250ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1)"
+          ],
+          "headerPos": "sticky",
+          "hasTopBar": true,
+          "sections": [
+            {
+              "tag": "section",
+              "heading": "যোগাযোগ",
+              "className": "MuiBox-root css-0"
+            },
+            {
+              "tag": "section",
+              "heading": "নিয়মিত নিউজলেটার পেতে সাবস্ক্রাইব করুন",
+              "className": "MuiBox-root css-budoz5"
+            },
+            {
+              "tag": "section",
+              "heading": "",
+              "className": ""
+            }
+          ]
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      },
+      "donate_flood": {
+        "url": "https://assunnahfoundation.org/donate/flood",
+        "label": "donate_flood",
+        "screenshots": {
+          "360": "siteb_donate_flood_360px.png",
+          "768": "siteb_donate_flood_768px.png",
+          "1440": "siteb_donate_flood_1440px.png"
+        },
+        "network": {
+          "jsWeight": 5268267,
+          "cssWeight": 1619228,
+          "imgWeight": 543469,
+          "fontWeight": 520104,
+          "otherWeight": 14401,
+          "totalRequests": 157,
+          "webpCount": 3,
+          "imgCount": 21
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(15, 41, 32)"
+            },
+            "h1": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "36px",
+              "fontWeight": "700",
+              "lineHeight": "50.4px",
+              "color": "rgb(255, 255, 255)"
+            },
+            "h2": null,
+            "h3": null,
+            "navLink": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(0, 0, 0)"
+            },
+            "button": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "24px",
+              "fontWeight": "400",
+              "lineHeight": "normal",
+              "color": "rgb(99, 115, 129)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(15, 41, 32)",
+            "rgb(51, 51, 51)",
+            "rgb(208, 131, 34)",
+            "rgb(99, 115, 129)",
+            "rgba(145, 158, 171, 0.8)",
+            "rgb(232, 182, 93)",
+            "rgb(255, 255, 255)",
+            "rgb(0, 142, 72)",
+            "rgb(128, 128, 128)",
+            "rgb(255, 59, 48)"
+          ],
+          "backgrounds": [
+            "rgb(255, 255, 255)",
+            "rgb(233, 233, 233)",
+            "rgba(255, 255, 255, 0.875)",
+            "rgba(0, 142, 72, 0.3)",
+            "rgb(248, 222, 158)",
+            "rgb(0, 142, 72)",
+            "rgb(238, 242, 240)",
+            "rgb(249, 250, 251)",
+            "rgb(223, 227, 232)",
+            "rgb(15, 41, 32)",
+            "rgb(0, 143, 71)"
+          ],
+          "borders": [
+            "rgba(145, 158, 171, 0.12)",
+            "rgba(145, 158, 171, 0.08)",
+            "rgb(232, 182, 93)",
+            "rgba(145, 158, 171, 0.2)",
+            "rgba(99, 115, 129, 0.12)",
+            "rgba(28, 37, 46, 0.12)",
+            "rgba(145, 158, 171, 0.24)",
+            "rgb(15, 41, 32)"
+          ],
+          "containerWidth": "none",
+          "libs": [],
+          "keyframes": [
+            "yarl__delayed_fadein",
+            "yarl__stroke_opacity",
+            "yarl__thumbnails_thumbnail_fadein",
+            "yarl__thumbnails_thumbnail_fadeout",
+            "swipe-out",
+            "sonner-fade-in",
+            "sonner-fade-out",
+            "sonner-spin",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel"
+          ],
+          "transitions": [
+            "opacity 0.2s linear 0.5s",
+            "opacity var(--yarl__fade_animation_duration,.25s) var(--yarl__fade_animation_timing_function,ease)",
+            "transform 0.4s",
+            "transform 0.4s, opacity 0.4s, height 0.4s, box-shadow 0.2s",
+            "opacity 0.4s, box-shadow 0.2s",
+            "opacity 0.1s, background 0.2s, border-color 0.2s",
+            "opacity 0.4s",
+            "transform 0.5s, opacity 0.2s",
+            "none",
+            "opacity 0.2s, transform 0.2s",
+            "background-color 300ms cubic-bezier(0.4, 0, 0.2, 1), border-color 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "fill 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 250ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1), border-color 250ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1)"
+          ],
+          "headerPos": "sticky",
+          "hasTopBar": true,
+          "sections": [
+            {
+              "tag": "section",
+              "heading": "জরুরী দুর্যোগ তহবিল",
+              "className": "MuiBox-root css-1arpil5"
+            },
+            {
+              "tag": "section",
+              "heading": "ব্যয়ের খাত",
+              "className": "MuiBox-root css-1bfz04o"
+            },
+            {
+              "tag": "section",
+              "heading": "",
+              "className": ""
+            }
+          ]
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      },
+      "activities": {
+        "url": "https://assunnahfoundation.org/activities",
+        "label": "activities",
+        "screenshots": {
+          "360": "siteb_activities_360px.png",
+          "768": "siteb_activities_768px.png",
+          "1440": "siteb_activities_1440px.png"
+        },
+        "network": {
+          "jsWeight": 4361710,
+          "cssWeight": 1556366,
+          "imgWeight": 411447,
+          "fontWeight": 479976,
+          "otherWeight": 13997,
+          "totalRequests": 134,
+          "webpCount": 6,
+          "imgCount": 19
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(15, 41, 32)"
+            },
+            "h1": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "36px",
+              "fontWeight": "700",
+              "lineHeight": "50.4px",
+              "color": "rgb(255, 255, 255)"
+            },
+            "h2": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "24px",
+              "fontWeight": "700",
+              "lineHeight": "30px",
+              "color": "rgb(15, 41, 32)"
+            },
+            "h3": null,
+            "navLink": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(0, 0, 0)"
+            },
+            "button": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "24px",
+              "fontWeight": "400",
+              "lineHeight": "normal",
+              "color": "rgb(99, 115, 129)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(15, 41, 32)",
+            "rgb(51, 51, 51)",
+            "rgb(208, 131, 34)",
+            "rgb(99, 115, 129)",
+            "rgba(145, 158, 171, 0.8)",
+            "rgb(0, 142, 72)",
+            "rgb(232, 182, 93)",
+            "rgb(255, 255, 255)",
+            "rgb(28, 37, 46)",
+            "rgb(255, 59, 48)"
+          ],
+          "backgrounds": [
+            "rgb(255, 255, 255)",
+            "rgb(233, 233, 233)",
+            "rgba(255, 255, 255, 0.875)",
+            "rgba(0, 142, 72, 0.3)",
+            "rgb(248, 222, 158)",
+            "rgb(0, 142, 72)",
+            "rgb(238, 242, 240)",
+            "rgb(249, 250, 251)",
+            "rgb(232, 182, 93)",
+            "rgba(255, 255, 255, 0.62)",
+            "rgb(15, 41, 32)"
+          ],
+          "borders": [
+            "rgba(145, 158, 171, 0.12)",
+            "rgba(145, 158, 171, 0.08)",
+            "rgb(232, 182, 93)",
+            "rgb(0, 142, 72)"
+          ],
+          "containerWidth": "none",
+          "libs": [],
+          "keyframes": [
+            "yarl__delayed_fadein",
+            "yarl__stroke_opacity",
+            "yarl__thumbnails_thumbnail_fadein",
+            "yarl__thumbnails_thumbnail_fadeout",
+            "swipe-out",
+            "sonner-fade-in",
+            "sonner-fade-out",
+            "sonner-spin",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel",
+            "rotate",
+            "rotate",
+            "animation-wiooy9",
+            "animation-wiooy9",
+            "animation-wiooy9",
+            "animation-wiooy9",
+            "animation-wiooy9",
+            "animation-wiooy9"
+          ],
+          "transitions": [
+            "opacity 0.2s linear 0.5s",
+            "opacity var(--yarl__fade_animation_duration,.25s) var(--yarl__fade_animation_timing_function,ease)",
+            "transform 0.4s",
+            "transform 0.4s, opacity 0.4s, height 0.4s, box-shadow 0.2s",
+            "opacity 0.4s, box-shadow 0.2s",
+            "opacity 0.1s, background 0.2s, border-color 0.2s",
+            "opacity 0.4s",
+            "transform 0.5s, opacity 0.2s",
+            "none",
+            "opacity 0.2s, transform 0.2s",
+            "background-color 300ms cubic-bezier(0.4, 0, 0.2, 1), border-color 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "fill 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 250ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1), border-color 250ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1)"
+          ],
+          "headerPos": "sticky",
+          "hasTopBar": true,
+          "sections": [
+            {
+              "tag": "section",
+              "heading": "আমাদের কার্যক্রম",
+              "className": "MuiBox-root css-13c6esg"
+            },
+            {
+              "tag": "section",
+              "heading": "আস-সুন্নাহ স্কিল ডেভেলপমেন্ট ইনস্টিটিউট",
+              "className": "MuiBox-root css-1vhc6zl"
+            },
+            {
+              "tag": "section",
+              "heading": "নিয়মিত নিউজলেটার পেতে সাবস্ক্রাইব করুন",
+              "className": "MuiBox-root css-budoz5"
+            },
+            {
+              "tag": "section",
+              "heading": "",
+              "className": ""
+            }
+          ]
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      },
+      "activity_detail": {
+        "url": "https://assunnahfoundation.org/activities/tree-plantation-program",
+        "label": "activity_detail",
+        "screenshots": {
+          "360": "siteb_activity_detail_360px.png",
+          "768": "siteb_activity_detail_768px.png",
+          "1440": "siteb_activity_detail_1440px.png"
+        },
+        "network": {
+          "jsWeight": 4360152,
+          "cssWeight": 1556366,
+          "imgWeight": 181935,
+          "fontWeight": 479976,
+          "otherWeight": 14040,
+          "totalRequests": 130,
+          "webpCount": 1,
+          "imgCount": 15
+        },
+        "computedStyles": {
+          "typography": {
+            "body": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(15, 41, 32)"
+            },
+            "h1": null,
+            "h2": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "36px",
+              "fontWeight": "700",
+              "lineHeight": "50.4px",
+              "color": "rgb(255, 255, 255)"
+            },
+            "h3": null,
+            "navLink": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "17px",
+              "fontWeight": "400",
+              "lineHeight": "25.5px",
+              "color": "rgb(0, 0, 0)"
+            },
+            "button": {
+              "fontFamily": "UbuntuSans, Bornomala, sans-serif",
+              "fontSize": "24px",
+              "fontWeight": "400",
+              "lineHeight": "normal",
+              "color": "rgb(99, 115, 129)"
+            }
+          },
+          "colors": [
+            "rgb(0, 0, 0)",
+            "rgb(15, 41, 32)",
+            "rgb(51, 51, 51)",
+            "rgb(208, 131, 34)",
+            "rgb(99, 115, 129)",
+            "rgba(145, 158, 171, 0.8)",
+            "rgb(232, 182, 93)",
+            "rgb(255, 255, 255)",
+            "rgb(28, 37, 46)",
+            "rgb(255, 59, 48)",
+            "rgb(0, 142, 72)",
+            "rgb(128, 128, 128)"
+          ],
+          "backgrounds": [
+            "rgb(255, 255, 255)",
+            "rgb(233, 233, 233)",
+            "rgba(255, 255, 255, 0.875)",
+            "rgba(0, 142, 72, 0.3)",
+            "rgb(248, 222, 158)",
+            "rgb(0, 142, 72)",
+            "rgb(249, 250, 251)",
+            "rgb(232, 182, 93)",
+            "rgba(255, 255, 255, 0.62)",
+            "rgb(15, 41, 32)",
+            "rgb(0, 143, 71)"
+          ],
+          "borders": [
+            "rgba(145, 158, 171, 0.12)",
+            "rgba(145, 158, 171, 0.08)",
+            "rgb(232, 182, 93)",
+            "rgb(15, 41, 32)"
+          ],
+          "containerWidth": "none",
+          "libs": [],
+          "keyframes": [
+            "yarl__delayed_fadein",
+            "yarl__stroke_opacity",
+            "yarl__thumbnails_thumbnail_fadein",
+            "yarl__thumbnails_thumbnail_fadeout",
+            "swipe-out",
+            "sonner-fade-in",
+            "sonner-fade-out",
+            "sonner-spin",
+            "mui-auto-fill",
+            "mui-auto-fill",
+            "mui-auto-fill-cancel",
+            "mui-auto-fill-cancel",
+            "rotate",
+            "rotate",
+            "animation-wiooy9",
+            "animation-wiooy9",
+            "animation-wiooy9",
+            "animation-wiooy9",
+            "animation-wiooy9",
+            "animation-wiooy9"
+          ],
+          "transitions": [
+            "opacity 0.2s linear 0.5s",
+            "opacity var(--yarl__fade_animation_duration,.25s) var(--yarl__fade_animation_timing_function,ease)",
+            "transform 0.4s",
+            "transform 0.4s, opacity 0.4s, height 0.4s, box-shadow 0.2s",
+            "opacity 0.4s, box-shadow 0.2s",
+            "opacity 0.1s, background 0.2s, border-color 0.2s",
+            "opacity 0.4s",
+            "transform 0.5s, opacity 0.2s",
+            "none",
+            "opacity 0.2s, transform 0.2s",
+            "background-color 300ms cubic-bezier(0.4, 0, 0.2, 1), border-color 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "fill 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 250ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1), border-color 250ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "background-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+            "box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1)"
+          ],
+          "headerPos": "sticky",
+          "hasTopBar": true,
+          "sections": [
+            {
+              "tag": "section",
+              "heading": "",
+              "className": "MuiBox-root css-1vhc6zl"
+            },
+            {
+              "tag": "section",
+              "heading": "নিয়মিত নিউজলেটার পেতে সাবস্ক্রাইব করুন",
+              "className": "MuiBox-root css-budoz5"
+            },
+            {
+              "tag": "section",
+              "heading": "",
+              "className": ""
+            }
+          ]
+        },
+        "animations": {},
+        "libraries": [],
+        "structure": []
+      }
+    },
+    "metrics": {}
+  }
+}

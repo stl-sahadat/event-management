@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "as-sunnah-event-management",
+  "account_id": "fc31ba0e37bdf8432c841f3b92ae6adc",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".open-next/assets"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "API_URL": "https://as-sunnah-event-api.on-page-demo-ecommerce-website-01.workers.dev",
+    "NEXT_PUBLIC_API_URL": "https://as-sunnah-event-api.on-page-demo-ecommerce-website-01.workers.dev"
+  }
+}

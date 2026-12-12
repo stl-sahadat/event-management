@@ -1,0 +1,348 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Users & Auth ---
+model Profile {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  mobile    String   @unique
+  metadata  Json?    @default("{}") // Custom form answers / data
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  applications   Application[]
+  participations Participation[]
+  sessions       Session[]
+  submissions    Submission[]
+  attendance     Attendance[]
+  pollResponses  PollResponse[]
+  ratingSnapshots RatingSnapshot[]
+  sentMessages   Message[]      @relation("SentMessages")
+  receivedMessages Message[]    @relation("ReceivedMessages")
+  
+  @@index([mobile])
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  profileId String
+  token     String   @unique
+  expiresAt DateTime
+  profile   Profile  @relation(fields: [profileId], references: [id])
+}
+
+model AdminUser {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  roleId    String
+  role      Role     @relation(fields: [roleId], references: [id])
+  auditLogs AuditLog[]
+}
+
+model Role {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  permissions Permission[]
+  users       AdminUser[]
+}
+
+model Permission {
+  id    String @id @default(uuid())
+  name  String @unique
+  roles Role[]
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  adminId   String
+  action    String
+  createdAt DateTime @default(now())
+  admin     AdminUser @relation(fields: [adminId], references: [id])
+}
+
+// --- Events ---
+model GeoUnit {
+  id       String    @id @default(uuid())
+  name     String
+  type     String    // region, city, district
+  parentId String?
+  parent   GeoUnit?  @relation("GeoHierarchy", fields: [parentId], references: [id])
+  children GeoUnit[] @relation("GeoHierarchy")
+  events   Event[]
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  geoUnitId   String?
+  geoUnit     GeoUnit? @relation(fields: [geoUnitId], references: [id])
+  deletedAt   DateTime?
+
+  applications   Application[]
+  participations Participation[]
+  forms          EventForm[]
+  sessions       ClassSession[]
+  polls          Poll[]
+  reliefTeams    ReliefTeam[]
+  screeningRules ScreeningRule[]
+}
+
+model Trainer {
+  id        String   @id @default(uuid())
+  profileId String
+  bio       String?
+  sessions  ClassSession[]
+}
+
+// --- Forms & Applications ---
+model EventForm {
+  id      String      @id @default(uuid())
+  eventId String
+  event   Event       @relation(fields: [eventId], references: [id])
+  title   String
+  fields  FormField[]
+}
+
+model FormField {
+  id      String    @id @default(uuid())
+  formId  String
+  form    EventForm @relation(fields: [formId], references: [id])
+  label   String
+  type    String
+  required Boolean  @default(false)
+  options Json?    // JSONB for options
+}
+
+model Application {
+  id        String   @id @default(uuid())
+  profileId String
+  eventId   String
+  answers   Json     // Custom form answers (JSONB)
+  status    String   @default("PENDING") // Pending, Accepted, Rejected
+  profile   Profile  @relation(fields: [profileId], references: [id])
+  event     Event    @relation(fields: [eventId], references: [id])
+
+  @@unique([profileId, eventId]) 
+  @@index([status])
+}
+
+model ScreeningRule {
+  id      String @id @default(uuid())
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id])
+  ruleType String
+  value    String
+}
+
+model Pass {
+  id       String @id @default(uuid())
+  eventId  String
+  event    Event  @relation(fields: [eventId], references: [id])
+  type     String
+  validity String
+  selections Selection[]
+}
+
+model Selection {
+  id            String      @id @default(uuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id])
+  passId        String
+  pass          Pass        @relation(fields: [passId], references: [id])
+  status        String
+}
+
+model Participation {
+  id        String   @id @default(uuid())
+  profileId String
+  eventId   String
+  status    String   @default("ACTIVE")
+  profile   Profile  @relation(fields: [profileId], references: [id])
+  event     Event    @relation(fields: [eventId], references: [id])
+}
+
+// --- Content & Resources ---
+model Resource {
+  id       String   @id @default(uuid())
+  title    String
+  type     String   // file, link
+  url      String
+  size     Int?
+  mimeType String?
+  views    ResourceView[]
+}
+
+model ResourceView {
+  id         String   @id @default(uuid())
+  resourceId String
+  profileId  String
+  timestamp  DateTime @default(now())
+  resource   Resource @relation(fields: [resourceId], references: [id])
+}
+
+model Notice {
+  id      String @id @default(uuid())
+  title   String
+  content String
+  type    String
+  medias  Media[]
+}
+
+model Blog {
+  id      String @id @default(uuid())
+  title   String
+  content String
+  authorId String
+  medias  Media[]
+}
+
+model Album {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+  medias      Media[]
+}
+
+model Media {
+  id       String  @id @default(uuid())
+  type     String
+  url      String
+  albumId  String?
+  noticeId String?
+  blogId   String?
+  album    Album?  @relation(fields: [albumId], references: [id])
+  notice   Notice? @relation(fields: [noticeId], references: [id])
+  blog     Blog?   @relation(fields: [blogId], references: [id])
+}
+
+// --- Activity & Tracking ---
+model ClassSession {
+  id        String   @id @default(uuid())
+  eventId   String
+  trainerId String
+  startTime DateTime
+  endTime   DateTime
+  event     Event    @relation(fields: [eventId], references: [id])
+  trainer   Trainer  @relation(fields: [trainerId], references: [id])
+  attendance Attendance[]
+}
+
+model Attendance {
+  id             String       @id @default(uuid())
+  classSessionId String
+  profileId      String
+  status         String
+  classSession   ClassSession @relation(fields: [classSessionId], references: [id])
+  profile        Profile      @relation(fields: [profileId], references: [id])
+}
+
+model Submission {
+  id             String       @id @default(uuid())
+  profileId      String
+  activityTypeId String
+  content        Json
+  profile        Profile      @relation(fields: [profileId], references: [id])
+  activityType   ActivityType @relation(fields: [activityTypeId], references: [id])
+}
+
+model ActivityType {
+  id          String       @id @default(uuid())
+  name        String
+  submissions Submission[]
+}
+
+model PointsLedger {
+  id          String   @id @default(uuid())
+  profileId   String
+  amount      Int
+  type        String
+  referenceId String?
+  createdAt   DateTime @default(now())
+}
+
+model RatingSnapshot {
+  id        String   @id @default(uuid())
+  profileId String
+  score     Int
+  timestamp DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id])
+}
+
+model CallLog {
+  id         String   @id @default(uuid())
+  callerId   String
+  receiverId String
+  duration   Int
+  timestamp  DateTime @default(now())
+}
+
+model Poll {
+  id       String         @id @default(uuid())
+  eventId  String
+  question String
+  event    Event          @relation(fields: [eventId], references: [id])
+  responses PollResponse[]
+}
+
+model PollResponse {
+  id        String  @id @default(uuid())
+  pollId    String
+  profileId String
+  answer    String
+  poll      Poll    @relation(fields: [pollId], references: [id])
+  profile   Profile @relation(fields: [profileId], references: [id])
+}
+
+model ReliefTeam {
+  id      String @id @default(uuid())
+  name    String
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id])
+}
+
+// --- Automation & System ---
+model AutomationJob {
+  id          String   @id @default(uuid())
+  name        String
+  triggerType String
+  config      Json
+  runs        AutomationRun[]
+}
+
+model AutomationRun {
+  id        String        @id @default(uuid())
+  jobId     String
+  status    String
+  result    Json
+  job       AutomationJob @relation(fields: [jobId], references: [id])
+}
+
+model LinkToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  type      String
+  expiresAt DateTime
+  targetId  String
+}
+
+model OTP {
+  id        String   @id @default(uuid())
+  mobile    String
+  code      String
+  expiresAt DateTime
+}
+
+model Setting {
+  key   String @id
+  value String
+}

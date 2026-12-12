@@ -1,0 +1,83 @@
+/**
+ * As-Sunnah Foundation Official Dual-Script Font Faces
+ * Primary Bengali: Bornomala (Regular 400, Bold 700) + NotoSansBengali fallback
+ * Primary English / Numbers: UbuntuSans (400-700 Variable) + PublicSans (400-700)
+ */
+
+/* 1. BORNOMALA (বাংলা মূল ফন্ট - Bengali Unicode range) */
+@font-face {
+  font-family: 'Bornomala';
+  src: url('/fonts/Bornomala-Regular.woff2') format('woff2'),
+       url('/fonts/Bornomala-Regular.ttf') format('truetype');
+  font-weight: 100 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Bornomala';
+  src: url('/fonts/Bornomala-Bold.woff2') format('woff2'),
+       url('/fonts/Bornomala-Bold.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+/* 1b. NOTO SANS BENGALI (বাংলা ব্যাকআপ ফন্ট) */
+@font-face {
+  font-family: 'Noto Sans Bengali';
+  src: url('/fonts/NotoSansBengali.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+/* 2. UBUNTU SANS (ইংরেজি ও সংখ্যার প্রাইমারি ফন্ট - Latin & Numerals) */
+@font-face {
+  font-family: 'UbuntuSans';
+  src: url('/fonts/UbuntuSans.woff2') format('woff2');
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0100-024F, U+2000-206F, U+20A0-20CF;
+}
+
+/* 3. PUBLIC SANS (ইংরেজি ও সংখ্যার সেকেন্ডারি ফন্ট - Latin & Numerals) */
+@font-face {
+  font-family: 'PublicSans';
+  src: url('/fonts/PublicSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0100-024F, U+2000-206F;
+}
+
+@font-face {
+  font-family: 'PublicSans';
+  src: url('/fonts/PublicSans-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0100-024F, U+2000-206F;
+}
+
+@font-face {
+  font-family: 'PublicSans';
+  src: url('/fonts/PublicSans-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0100-024F, U+2000-206F;
+}
+
+@font-face {
+  font-family: 'PublicSans';
+  src: url('/fonts/PublicSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0100-024F, U+2000-206F;
+}

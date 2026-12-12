@@ -1,0 +1,21 @@
+{
+  "baselineTag": "audit2-baseline",
+  "baselineCommit": "26aa0100d3ce77b027eb8452e319a1735d1bb24a",
+  "baselineSpecFileCount": 108,
+  "vitest": {
+    "files": 101,
+    "tests": 1066,
+    "passed": 1066,
+    "failed": 0,
+    "skipped": 0,
+    "only": 0,
+    "todo": 0
+  },
+  "playwright": {
+    "files": 17,
+    "tests": 84,
+    "skipped": 0,
+    "only": 0,
+    "fixme": 0
+  }
+}

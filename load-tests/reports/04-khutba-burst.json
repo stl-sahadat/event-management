@@ -1,0 +1,153 @@
+{
+  "metrics": {
+    "http_req_tls_handshaking": {
+      "p(90)": 0,
+      "p(95)": 0,
+      "avg": 0,
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "data_sent": {
+      "count": 43098339,
+      "rate": 952732.9456434933
+    },
+    "iteration_duration": {
+      "avg": 372.0354887691139,
+      "min": 139.649804,
+      "med": 370.912376,
+      "max": 797.890044,
+      "p(90)": 531.228166,
+      "p(95)": 552.2263415
+    },
+    "checks": {
+      "passes": 23622,
+      "fails": 0,
+      "value": 1
+    },
+    "http_req_sending": {
+      "min": 0.00535,
+      "med": 0.014417,
+      "max": 2.697147,
+      "p(90)": 0.022221,
+      "p(95)": 0.026238500000000005,
+      "avg": 0.016587678562357214
+    },
+    "khutba_errors": {
+      "passes": 0,
+      "fails": 11811,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_reqs": {
+      "count": 23622,
+      "rate": 522.1885150142468
+    },
+    "vus": {
+      "value": 9,
+      "min": 4,
+      "max": 150
+    },
+    "http_req_waiting": {
+      "min": 9.690137,
+      "med": 33.823710000000005,
+      "max": 273.691906,
+      "p(90)": 48.85118060000001,
+      "p(95)": 57.32904915,
+      "avg": 35.872617548768126
+    },
+    "iterations": {
+      "count": 11811,
+      "rate": 261.0942575071234
+    },
+    "http_req_connecting": {
+      "avg": 0.001441543984421302,
+      "min": 0,
+      "med": 0,
+      "max": 9.90154,
+      "p(90)": 0,
+      "p(95)": 0
+    },
+    "http_req_failed": {
+      "fails": 11811,
+      "passes": 11811,
+      "value": 0.5
+    },
+    "http_req_blocked": {
+      "p(90)": 0.006943,
+      "p(95)": 0.008105,
+      "avg": 0.006879360807721627,
+      "min": 0.001553,
+      "med": 0.004428,
+      "max": 9.970399
+    },
+    "vus_max": {
+      "max": 150,
+      "value": 150,
+      "min": 150
+    },
+    "http_req_receiving": {
+      "avg": 0.050209593641520334,
+      "min": 0.019717,
+      "med": 0.045414,
+      "max": 6.601201,
+      "p(90)": 0.067224,
+      "p(95)": 0.07883650000000002
+    },
+    "data_received": {
+      "count": 35338512,
+      "rate": 781194.0184613132
+    },
+    "khutba_action_duration": {
+      "p(95)": 63.7779875,
+      "avg": 38.662010038946775,
+      "min": 11.794432,
+      "med": 35.906,
+      "max": 187.069343,
+      "p(90)": 54.366834,
+      "thresholds": {
+        "p(95)<1000": false
+      }
+    },
+    "http_req_duration": {
+      "min": 9.749939,
+      "med": 33.8913715,
+      "max": 273.867062,
+      "p(90)": 48.9149718,
+      "p(95)": 57.38314865,
+      "avg": 35.93941482097195
+    },
+    "http_req_duration{expected_response:true}": {
+      "max": 273.867062,
+      "p(90)": 45.30734,
+      "p(95)": 49.777937,
+      "avg": 33.21681960299727,
+      "min": 9.749939,
+      "med": 31.991627
+    }
+  },
+  "root_group": {
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": {},
+    "checks": {
+      "khutba slots 200": {
+        "fails": 0,
+        "name": "khutba slots 200",
+        "path": "::khutba slots 200",
+        "id": "2d31d565496e4c2ecc77382786952870",
+        "passes": 11811
+      },
+      "activity action handled": {
+        "name": "activity action handled",
+        "path": "::activity action handled",
+        "id": "de7089fe37d3b806f2fb085a57466e5d",
+        "passes": 11811,
+        "fails": 0
+      }
+    },
+    "name": "",
+    "path": ""
+  }
+}

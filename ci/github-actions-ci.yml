@@ -1,0 +1,355 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+
+jobs:
+  db-migration-test:
+    name: Database Migration Integrity (Deploy from Empty & Diff Check)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: event_management_empty
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://user:password@localhost:5432/event_management_empty?schema=public
+      SHADOW_DATABASE_URL: postgresql://user:password@localhost:5432/event_management_empty_shadow?schema=public
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create Shadow Database in Postgres
+        run: |
+          docker exec ${{ job.services.postgres.id }} psql -U user -d postgres -c "CREATE DATABASE event_management_empty_shadow;"
+
+      - name: Validate Prisma Schema
+        run: npx @prisma/prisma7 validate
+
+      - name: Deploy Prisma migrations from empty database
+        run: npx @prisma/prisma7 migrate deploy
+
+      - name: Check for migration drift against schema.prisma
+        run: npx @prisma/prisma7 migrate diff --exit-code --from-migrations prisma/migrations --to-schema prisma/schema.prisma
+
+      - name: Regenerate Prisma client & build API
+        run: npx @prisma/prisma7 generate && npm --workspace=apps/api run build
+
+      - name: Boot API & run 5-endpoint SEC-001 smoke test (no 5xx)
+        env:
+          JWT_SECRET: ci-smoke-jwt-secret-key-32-characters-min
+          RESOURCE_SIGNING_SECRET: ci-smoke-resource-signing-key-32-chars
+          OTP_PEPPER: ci-smoke-otp-pepper-secret-key-32-chars
+          SSL_WIRELESS_MOCK_MODE: "true"
+          ADMIN_SEED_EMAIL: admin@assunnah.org
+          ADMIN_SEED_PASSWORD: SuperSecretAdminPassword123!
+        run: |
+          npx ts-node prisma/seed.ts
+          PORT=3002 node apps/api/dist/apps/api/src/main.js &
+          API_PID=$!
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3002/health >/dev/null 2>&1 || curl -s -o /dev/null http://127.0.0.1:3002/events; then break; fi
+            sleep 1
+          done
+          node -e '
+          (async () => {
+            const API = "http://127.0.0.1:3002";
+            const loginRes = await fetch(API + "/auth/admin/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: "admin@assunnah.org", password: "SuperSecretAdminPassword123!" })
+            });
+            const { accessToken } = await loginRes.json();
+            const hdr = { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" };
+            const checks = [
+              ["POST /otp/request", API + "/otp/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mobile: "+8801711000001" }) }],
+              ["POST /forms/submit", API + "/forms/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId: "00000000-0000-0000-0000-000000000001", mobile: "+8801711000002" }) }],
+              ["GET /admin/imams", API + "/admin/imams", { headers: hdr }],
+              ["GET /admin/ratings/shortlist", API + "/admin/ratings/shortlist", { headers: hdr }],
+              ["GET /admin/retention/red-flags", API + "/admin/retention/red-flags", { headers: hdr }],
+            ];
+            for (const [label, url, opts] of checks) {
+              const r = await fetch(url, opts);
+              console.log(label, "->", r.status);
+              if (r.status >= 500) { console.error("5xx on", label); process.exit(1); }
+            }
+          })();
+          '
+          kill $API_PID || true
+
+  docker-smoke-test:
+    name: Docker Image Boot & Production Smoke Test (ARCH-001)
+    runs-on: ubuntu-latest
+    needs: [db-migration-test]
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: event_management_smoke
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://user:password@localhost:5432/event_management_smoke?schema=public
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies & Deploy Migrations
+        run: |
+          npm ci
+          npx @prisma/prisma7 migrate deploy
+
+      - name: Build Production Docker Image
+        run: docker build -t as-sunnah-api:ci-test .
+
+      - name: Run Smoke Test (Boot API, /health 200, Worker Redis connection)
+        run: ./scripts/smoke-test-docker.sh as-sunnah-api:ci-test
+
+  test-and-build:
+    name: Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: event_management
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/event_management
+      SHADOW_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/event_management_shadow
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      JWT_SECRET: test-jwt-secret-for-ci-pipeline-min-32-chars
+      RESOURCE_SIGNING_SECRET: test-resource-signing-secret-for-ci-pipeline
+      STORAGE_DIR: /tmp/event_test_storage
+      PORT: 3001
+      API_URL: http://localhost:3001
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Security audit (High & Critical)
+        run: npm audit --audit-level=high
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Generate Prisma client
+        run: npx prisma7 generate
+
+      - name: Create Shadow Database for Migration Integrity Checks
+        run: |
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d postgres -c "CREATE DATABASE event_management_shadow;"
+
+      - name: Apply Prisma database migrations
+        run: npx prisma7 migrate deploy || npx prisma migrate deploy
+
+      - name: Check OpenAPI specification drift
+        run: npm run openapi:check
+
+      - name: Check circular dependencies (madge)
+        run: npm run check:circular
+
+      - name: Run Vitest unit tests (API)
+        run: npm --workspace=apps/api test -- --run --reporter=json --outputFile=/tmp/api-vitest.json
+
+      - name: Run Test Baseline Guard
+        run: npm run guard:tests
+
+      - name: Verify clean git status (no test side-effects)
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "❌ Dirty working directory detected after test suite:"
+            git status --porcelain
+            exit 1
+          fi
+
+      - name: Build applications
+        run: npm run build
+
+      - name: Install Playwright browsers and dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npx playwright test --config apps/web/playwright.config.ts
+
+      - name: Upload Playwright test report artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 30
+
+  owasp-zap-baseline:
+    name: OWASP ZAP Baseline Scan (Docker)
+    runs-on: ubuntu-latest
+    needs: [test-and-build]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: event_management_zap
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/event_management_zap?schema=public
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      JWT_SECRET: zap-ci-jwt-secret-key-min-32-chars
+      RESOURCE_SIGNING_SECRET: zap-ci-resource-signing-key-32-chars
+      OTP_PEPPER: zap-ci-otp-pepper-secret-key-32-chars
+      SSL_WIRELESS_MOCK_MODE: "true"
+      API_URL: http://127.0.0.1:3001
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:3001
+      WEB_URL: http://127.0.0.1:3000
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies, migrate, and build
+        run: |
+          npm ci
+          npx prisma7 generate
+          npx prisma7 migrate deploy
+          npm run build
+
+      - name: Start API & Web stack and run OWASP ZAP baseline scan
+        run: |
+          PORT=3001 node apps/api/dist/apps/api/src/main.js &
+          API_PID=$!
+          PORT=3000 npm --workspace=apps/web run start -- -p 3000 &
+          WEB_PID=$!
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/bn >/dev/null 2>&1 && curl -sf http://127.0.0.1:3001/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          mkdir -p zap-reports
+          docker run --rm --network host \
+            -v "${{ github.workspace }}/zap-reports:/zap/wrk/:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:3000 -r zap-report.html -I
+          kill $API_PID $WEB_PID || true
+
+      - name: Upload OWASP ZAP report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: owasp-zap-baseline-report
+          path: zap-reports/zap-report.html
+          retention-days: 30

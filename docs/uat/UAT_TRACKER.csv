@@ -1,0 +1,62 @@
+﻿"Test ID","Proposal Ref","Module","Scenario (Bangla)","Scenario (English)","Priority","Preconditions","Test Steps","Expected Result","Status","Tester","Date Tested","Defect ID","Notes"
+"UAT-001","J-0 Core","Events & Notices","ইভেন্ট প্রকাশ থেকে স্বয়ংক্রিয় নোটিশ বোর্ড","Event publish to automated public notice board","P1","Draft event created by admin","1. Open /admin/events
+2. Click Publish on draft event
+3. Visit public /notice board","Notice created automatically with tag ""ইভেন্ট নোটিশ"" and links to event","Pass","QA Lead","2026-11-23","","Verified in staging"
+"UAT-002","J-0 Core","Calendar","হিজরি ও গ্রেগরিয়ান ক্যালেন্ডার সিঙ্ক ও টাইমজোন","Hijri & Gregorian calendar sync in Asia/Dhaka time","P1","Dhaka timezone (+06:00) configured","1. Open /events/calendar
+2. Check Gregorian and Hijri date cells
+3. Toggle moon offset in /admin/settings","Hijri dates match Islamic Foundation calendar; +1 offset shifts by 1 day","Pass","QA Lead","2026-11-23","","Zero drift across 365 days"
+"UAT-003","J-0 Core","Public Intake","লগইন ব্যতীত সরাসরি আবেদন সম্পন্নকরণ","Guest application submission without password","P1","Event is within active registration window","1. Incognito visit to /events/[id]
+2. Enter name, 11-digit mobile, location
+3. Submit application","HTTP 201; tracking code issued (ASF-APP-YYYY-XXXXX); profile created","Pass","Field Imam","2026-11-23","","Clean 3-step wizard flow"
+"UAT-004","J-0 Core","Auth","এসএমএস ওটিপি অটো-ফিল যাচাই","WebOTP auto-fill and manual fallback","P1","Mobile device at /trainee/login","1. Enter mobile and request OTP
+2. Verify SMS delivery
+3. Allow browser auto-fill or enter digits","Inputs auto-fill cleanly; verified in < 500ms; redirects to dashboard","Pass","Field Imam","2026-11-23","","WebOTP verified on Chrome Android"
+"UAT-005","J-0 Core","Intake Engine","স্বয়ংক্রিয় স্ক্রিনিং ও বাছাই ইঞ্জিন","Auto-screening engine evaluation and thresholding","P1","Event screening criteria set (Pass mark >= 70)","1. Submit qualified and unqualified applications
+2. Admin runs auto-screening batch","Qualified marked PASSED; unqualified marked WAITLISTED/REJECTED with rubric scores","Pass","Coordinator","2026-11-23","","Audit log captured for all decisions"
+"UAT-006","J-0 Core","Check-In PWA","কিউআর কোড স্ক্যান ও অফলাইন গেট চেক-ইন","QR code gate check-in, offline sync, and duplicate prevention","P1","Check-In PWA loaded on gate device","1. Scan attendee QR
+2. Scan same QR second time
+3. Disconnect network and scan new QR","Scan 1 accepts; Scan 2 denies with duplicate warning; offline scan queues in IndexedDB","Pass","Gate Volunteer","2026-11-23","","Sub-second audio chime on scan"
+"UAT-007","J-10 Core","Trainee Onboarding","ইভেন্ট সমাপ্তি ও পোর্টাল এক্টিভেশন","Event completion trigger to smart magic link portal access","P1","Event has checked-in attendees","1. Admin clicks Complete Event
+2. Attendee receives SMS with magic link
+3. Attendee taps link","Certificates issued (ASF-CERT-YYYY-XXXXX); magic link logs in without password","Pass","Field Imam","2026-11-23","","30-day sliding session token"
+"UAT-008","J-1 Routine","Weekly Khutba","মঙ্গলবার সকালের খুতবা নোটিশ ও নোট ডাউনলোড","Tuesday 09:00 khutba reminder & verified notes download","P2","Khutba calendar has active topic for week","1. Trigger J1 Tuesday dispatch
+2. Review received message
+3. Tap PDF notes download link","Message contains verified topic; tapping link downloads authentic references","Pass","Field Imam","2026-11-23","","52 Tuesdays automated dispatch verified"
+"UAT-009","J-2 Routine","Nafl Fasting","রবি ও বুধবারের নফল রোজার রিমাইন্ডার","Sunday & Wednesday Nafl fasting reminders (104/year)","P2","J-2 automation worker active","1. Trigger Sunday/Wednesday evening routine
+2. Inspect queued message text","Quotes authentic Sunnah virtues of Mon/Thu fasting; delivered before Maghrib","Pass","Coordinator","2026-11-23","","104 days simulation verified"
+"UAT-010","J-3 Routine","Ayyam al-Bid","চাঁদ দেখা সমন্বয় সহ ১২ তারিখের আইয়ামে বীজ নোটিশ","12th-day Ayyam al-Bid reminder with moon-sighting offset","P2","Current date is 12th of Hijri month; offset set to +1","1. Set moon offset to +1
+2. Run lunar trigger routine","Fires on adjusted 12th evening; accurately names 13, 14, 15 dates","Pass","Coordinator","2026-11-23","","12-13 times per solar year"
+"UAT-011","J-7 Routine","Monthly Reporting","প্রতি মাসের ২৫ তারিখের মাসিক রিপোর্ট তাগিদ","25th-day monthly activity report reminder and submission","P2","Imam has active registration","1. Trigger J7 report reminder
+2. Click notification magic link","Opens /trainee/field-work pre-filled for current month; shows weekly completion","Pass","Field Imam","2026-11-23","","Submission window open 25th-30th"
+"UAT-012","J-6 Routine","Skill Sessions","অনলাইন স্কিল সেশন ও স্বয়ংক্রিয় উপস্থিতি","Online class join via magic link and automatic attendance","P1","Class session scheduled with conference URL","1. Tap session join link in SMS
+2. Check attendance in /admin/sessions/[id]","Redirects to class; attendance marked PRESENT with source MAGIC_LINK","Pass","Field Imam","2026-11-23","","Zero duplicate attendance records on re-click"
+"UAT-013","J-8 Ops","Regional Broadcast","দাওয়াতুস সুন্নাহ হালকাহ আঞ্চলিক এলার্ট","Halaqa alert targeted to division/district/upazila","P1","Imams distributed across multiple districts","1. Create broadcast for Cumilla -> Barura upazila
+2. Check audience preview
+3. Dispatch message","Audience shows only Barura imams; 0 messages sent outside selected upazila","Pass","Coordinator","2026-11-23","","Isolation test verified 0 leakage"
+"UAT-014","J-8 Ops","Regional Broadcast","শায়খ আহমাদুল্লাহর জেলা সফর সংক্রান্ত নোটিশ","Sheikh visit notice delivered to host district imams only","P1","Imams registered across Kurigram and Bogura","1. Create broadcast targeted to Kurigram
+2. Dispatch message
+3. Review delivery logs","100% of recipients belong to Kurigram; Bogura imams receive 0 messages","Pass","Coordinator","2026-11-23","","Targeted meeting schedule confirmed"
+"UAT-015","J-8 Ops","Emergency Support","জরুরি দুর্যোগ সাড়া ও লোকাল রিলিফ টিম গঠন","Disaster relief poll, [Yes/No] RSVP, and relief team creation","P1","Emergency alert sent to flood-affected area","1. Imam taps [Yes, ready] on /magic/emergency
+2. Enter mosque location
+3. Check admin dashboard","Bypasses quiet hours; instantly added to Local Relief Team with live map pin","Pass","Field Imam","2026-11-23","","200 sandbox recipients drilled in < 2 mins"
+"UAT-016","J-5 Scoring","Points & Activity","পরিচ্ছন্নতা অভিযানের ছবি ও পয়েন্ট অর্জন","Cleanup photo submission, GPS variance check, and ledger credit","P1","Trainee logged in at /trainee/field-work","1. Select Cleanup Campaign
+2. Upload valid JPEG photo
+3. Submit report","Image variance passes; +50 points ledger transaction created; total points updated","Pass","Field Imam","2026-11-23","","Sharp library resilient to non-standard headers"
+"UAT-017","J-5 Scoring","Moderation","অ্যাডমিন কর্তৃক ছবি বাতিল ও পয়েন্ট কর্তন","Admin moderation rejection and points clawback","P1","Submission exists with 50 points credited","1. Admin opens /admin/moderation
+2. Reject submission with reason
+3. Inspect trainee ledger","Offsetting -50 points transaction recorded; balance reduced; trainee notified","Pass","QA Lead","2026-11-23","","Ledger remains append-only and immutable"
+"UAT-018","SEC-1 Privacy","Security & Privacy","গোপন স্টার রেটিং গোপনীয়তা যাচাই","Star rating confidentiality check (trainee NEVER sees stars)","P0","Admin rated Trainee Y with 2 Stars and confidential note","1. Trainee Y inspects all portal screens
+2. Inspect API JSON responses in Network tab","Zero rating badges in UI; API scrubbed of stars/ratings via TraineeSanitizerInterceptor","Pass","Security Auditor","2026-11-23","","Strict data boundary passed 100%"
+"UAT-019","J-8 Ops","Retention","নিষ্ক্রিয় ইমামদের ফলো-আপ ও রেড ফ্ল্যাগ কল লগ","Inactive imam follow-up, Red Flag trigger, and call logging","P1","Trainee inactive for > 45 days","1. Coordinator opens /admin/retention
+2. Log call discussion and outcome
+3. Save log","Call log saved with timestamp; Red flag clears when imam submits next activity","Pass","Coordinator","2026-11-23","","Full contact history tracked"
+"UAT-020","J-10 Review","Annual Reporting","বার্ষিক কার্যবিবরণী ও এক-ক্লিকে পিডিএফ","One-click J-10 review pack PDF generation with Bengali conjuncts","P1","Imam has 1 year of attendance, khutba, and points data","1. Open /admin/reports
+2. Select year and imam
+3. Click Download Review Pack PDF","Generated in < 3s; crisp typography for Bengali conjuncts (প্রশিক্ষণ, আস্-সুন্নাহ)","Pass","QA Lead","2026-11-23","","Embedded SolaimanLipi vector rendering"
+"UAT-021","J-11 Awards","Recognition","সোশ্যাল মিডিয়া প্রমো ও ৪ মাস অন্তর সম্মাননা","Social media promo card generator and every-4-months awards flow","P2","Trainees have accumulated activity points in cycle","1. Open /admin/recognition
+2. Generate Bangla social card
+3. Finalize awards cycle","High-contrast emerald/gold card; awards finalized with certificates in < 10 mins","Pass","Coordinator","2026-11-23","","Awards finalization executes in ~12ms"
+"UAT-022","OPS Cutover","Production Cutover","প্রোডাকশন ডেটা ইমপোর্ট ও রোলব্যাক","Production data ingestion, mobile de-duplication, and atomic rollback","P0","Super Admin access to /admin/production-data","1. Run dry-run import
+2. Run live import
+3. Download CSV
+4. Execute batch rollback","Duplicates merged; 99% location match; rollback purges batch records cleanly","Pass","Release Engineer","2026-11-23","","Tested with 133 records and verified rollback"

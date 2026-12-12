@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ইভেন্ট ম্যানেজমেন্ট প্ল্যাটফর্ম</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2D5A27', secondary: '#D4AF37', background: '#F9F7F2', text: '#333333', error: '#A52A2A', } } }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans Bengali', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-text">
+    <nav class="bg-white p-4 flex justify-between items-center shadow-md">
+        <div class="text-xl font-bold text-primary">ইভেন্ট প্ল্যাটফর্ম</div>
+        <div class="space-x-4">
+            <a href="#" class="text-primary">হোম</a>
+            <a href="#" class="bg-primary text-white px-4 py-2 rounded">রেজিস্ট্রেশন</a>
+        </div>
+    </nav>
+    <header class="bg-primary text-white p-10 text-center">
+        <h1 class="text-3xl font-bold mb-4">স্বাগতম, সম্মানিত ইমামবৃন্দ</h1>
+        <p class="text-lg">ইভেন্ট ম্যানেজমেন্ট ও ফলো-আপ প্ল্যাটফর্ম</p>
+        <div class="mt-6 bg-white text-text p-6 rounded shadow-md inline-block">
+            <p class="text-sm">আসন্ন ইভেন্ট:</p>
+            <p class="text-2xl text-secondary font-bold">১০ দিন ০৫ ঘণ্টা ১২ মিনিট</p>
+        </div>
+    </header>
+    <main class="container mx-auto p-4 space-y-8">
+        <section class="grid md:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded shadow-md text-center">
+                <p class="text-3xl font-bold">৫০+</p>
+                <p>সফল ইভেন্ট</p>
+            </div>
+            <div class="bg-white p-4 rounded shadow-md text-center">
+                <p class="text-3xl font-bold">৫০০+</p>
+                <p>অংশগ্রহণকারী ইমাম</p>
+            </div>
+            <div class="bg-white p-4 rounded shadow-md text-center">
+                <p class="text-3xl font-bold">২০+</p>
+                <p>প্রশিক্ষক</p>
+            </div>
+        </section>
+        <section class="bg-white p-6 rounded shadow-md">
+            <h2 class="text-2xl font-bold mb-4">ইভেন্ট ক্যালেন্ডার</h2>
+            <p class="text-sm mb-4">আজকের তারিখ: ১৮ নভেম্বর, ২০২৬</p>
+            <!-- Mock Calendar -->
+            <div class="grid grid-cols-7 gap-2">
+                <div class="bg-gray-100 p-2 rounded">সোম</div>
+                <div class="bg-primary text-white p-2 rounded">১৮</div>
+            </div>
+        </section>
+        <section>
+            <h2 class="text-2xl font-bold mb-4">পূর্বের ইভেন্টসমূহ</h2>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="bg-white p-4 rounded shadow-md">ইভেন্ট ১ - বর্ণনা</div>
+                <div class="bg-white p-4 rounded shadow-md">ইভেন্ট ২ - বর্ণনা</div>
+            </div>
+        </section>
+        <section class="bg-white p-6 rounded shadow-md">
+            <h2 class="text-2xl font-bold mb-4">নিউজলেটার</h2>
+            <form class="flex space-x-2">
+                <input type="email" placeholder="আপনার ইমেইল" class="border p-2 flex-grow rounded">
+                <button class="bg-primary text-white px-4 py-2 rounded">সাবস্ক্রাইব</button>
+            </form>
+        </section>
+    </main>
+    <footer class="bg-white p-6 text-center mt-10">
+        <p>&copy; ২০২৬ ইভেন্ট ম্যানেজমেন্ট প্ল্যাটফর্ম</p>
+    </footer>
+</body>
+</html>

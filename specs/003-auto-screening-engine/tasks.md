@@ -1,0 +1,22 @@
+# Tasks - Auto-Screening Engine and Admin UI
+
+- [ ] 1. Prisma Schema Updates
+    - [ ] Add `ScreeningCriteria` model.
+    - [ ] Update `FormSubmission` (or add `Application` model) to include screening fields.
+    - [ ] Run migration.
+- [ ] 2. Backend Implementation (NestJS)
+    - [ ] Implement Criteria Builder service (rule evaluation logic).
+    - [ ] Implement Screening Engine service (processing, ranking).
+    - [ ] Optimize queries for 5k/30s performance.
+    - [ ] Implement CRUD for `ScreeningCriteria`.
+    - [ ] Implement endpoint to trigger screening.
+    - [ ] Implement Audit Log interceptor/service for admin overrides.
+- [ ] 3. Admin UI Implementation (Next.js)
+    - [ ] Create Screening management page (list, filters).
+    - [ ] Implement applicant detail drawer.
+    - [ ] Implement bulk status updates.
+    - [ ] Implement audit log view for overrides.
+- [ ] 4. Testing
+    - [ ] Unit tests for criteria evaluation logic.
+    - [ ] Performance benchmark test for 5k applications.
+    - [ ] Integration tests for Admin UI overrides.

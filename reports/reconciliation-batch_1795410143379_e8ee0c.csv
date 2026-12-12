@@ -1,0 +1,9 @@
+Row,Mobile,Name,Field,Action Taken,Reason
+76,"'+8801710000000","আব্দুর রহমান (1) (হালনাগাদ)","mobile","MERGED","একই মোবাইল পূর্বে সংরক্ষিত (Merged with profile: 451ea1a0-c4a1-4b66-abc3-dbde2357a3cd)"
+77,"'+8801710000025","হাফেজ তানভীর আহমেদ (6) (হালনাগাদ)","mobile","MERGED","একই মোবাইল পূর্বে সংরক্ষিত (Merged with profile: b5af7718-2209-4962-9678-d0e3dc4f58a9)"
+78,"'+8801710000050","মুহাম্মদ আরিফুর রহমান (11) (হালনাগাদ)","mobile","MERGED","একই মোবাইল পূর্বে সংরক্ষিত (Merged with profile: d7e51e68-38a4-4fc3-a14d-2f4e4b3260fd)"
+79,"'+8801710000075","মাওলানা শহিদুল ইসলাম (16) (হালনাগাদ)","mobile","MERGED","একই মোবাইল পূর্বে সংরক্ষিত (Merged with profile: fdb1eaa6-5b04-4f9b-a68d-5be3c9153b4b)"
+80,"'+8801710000100","আব্দুর রহমান (21) (হালনাগাদ)","mobile","MERGED","একই মোবাইল পূর্বে সংরক্ষিত (Merged with profile: 913116fa-839a-4541-92ed-6a372ec37c2a)"
+131,"01712","অবৈধ মোবাইল ট্রেইনি ১","mobile","SKIPPED","মোবাইল নম্বর ফরম্যাট সঠিক নয় (Invalid mobile number format: 01712)"
+132,"invalid-phone-num","অবৈধ মোবাইল ট্রেইনি ২","mobile","SKIPPED","মোবাইল নম্বর ফরম্যাট সঠিক নয় (Invalid mobile number format: invalid-phone-num)"
+133,"'+0179910000425","অজ্ঞাত জেলা ট্রেইনি ৩","district","WARNING","জেলা মেলানো যায়নি (NonExistentDistrictXYZ)"

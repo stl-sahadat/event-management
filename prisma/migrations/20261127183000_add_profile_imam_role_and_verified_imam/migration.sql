@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "imam_role" TEXT,
+ADD COLUMN IF NOT EXISTS "is_verified_imam" BOOLEAN NOT NULL DEFAULT false;

@@ -1,0 +1,1736 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- Users & Auth ---
+
+enum ProfileStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum ProfileCategory {
+  USER
+  PARTNER
+  STAFF
+}
+
+model Profile {
+  id        String   @id @default(uuid())
+  name      String?
+  email     String?  @unique
+  mobile    String   @unique // Normalised to +8801XXXXXXXXX
+  
+  category              ProfileCategory @default(USER)
+  status                ProfileStatus   @default(ACTIVE)
+  is_verified_imam      Boolean         @default(false)
+  imam_role             String?
+  portal_enabled        Boolean         @default(false)
+  portal_enabled_at     DateTime?
+  portal_enabled_reason String?
+  
+  last_activity_at DateTime @default(now())
+  red_flag         Boolean  @default(false)
+  stars            Int      @default(0) // Restricted range
+  total_points     Int      @default(0)
+
+  // Geospatial
+  divisionId String?
+  division   GeoUnit? @relation("ProfileDivision", fields: [divisionId], references: [id])
+  districtId String?
+  district   GeoUnit? @relation("ProfileDistrict", fields: [districtId], references: [id])
+  upazilaId  String?
+  upazila    GeoUnit? @relation("ProfileUpazila", fields: [upazilaId], references: [id])
+  unionId    String?
+  union      GeoUnit? @relation("ProfileUnion", fields: [unionId], references: [id])
+  
+  // Merge tracking
+  mergedIntoId String?
+  mergedInto   Profile?  @relation("ProfileMerges", fields: [mergedIntoId], references: [id])
+  mergedProfiles Profile[] @relation("ProfileMerges")
+  mergedAt     DateTime?
+
+  metadata  Json?    @default("{}") 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  submissions FormSubmission[]
+  checkIns    CheckIn[]
+  sessions    DeviceSession[]
+  mobileChangeRequests MobileChangeRequest[]
+  magicLinks  MagicLink[]
+  resourceAccesses ResourceAccess[]
+  certificates     Certificate[]
+  attendances      Attendance[]
+  activitySubmissions ActivitySubmission[]
+  pointLedger      PointLedger[]
+  ratingSnapshots  RatingSnapshot[]
+  callLogs         CallLog[]
+  automationLogs   AutomationExecutionLog[]
+  socialPromotionCards SocialPromotionCard[]
+  awardWinners         AwardWinner[]
+  reunionInvitations   ReunionInvitation[]
+  payments             PaymentTransaction[]
+  circularApplications CircularApplication[] @relation("CircularAppProfile")
+  pushSubscriptions    PushSubscription[]
+
+  // Indexes for search
+  @@index([divisionId])
+  @@index([districtId])
+  @@index([upazilaId])
+  @@index([unionId])
+  @@index([category])
+  @@index([stars])
+  @@index([last_activity_at])
+  @@index([mergedIntoId])
+  @@index([status, category])
+  @@index([total_points])
+  @@index([districtId, status])
+}
+
+model AdminUser {
+  id                  String     @id @default(uuid())
+  email               String     @unique
+  passwordHash        String?
+  totpSecret          String?    // encrypted at rest
+  totpEnabled         Boolean    @default(false)
+  isActive            Boolean    @default(true)
+  mustChangePassword  Boolean    @default(false)
+  tokenVersion        Int        @default(1)
+  failedLoginCount    Int        @default(0)
+  failedLoginAttempts Int        @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  resetToken          String?
+  resetTokenExpires   DateTime?
+  roleId              String
+  role                Role       @relation(fields: [roleId], references: [id])
+  auditLogs           AuditLog[]
+  callLogs            CallLog[]
+  circularNotes       CircularApplicationNote[]
+}
+
+model Role {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  permissions Permission[]
+  users       AdminUser[]
+}
+
+model Permission {
+  id    String @id @default(uuid())
+  name  String @unique
+  roles Role[]
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  adminId   String
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+  admin     AdminUser @relation(fields: [adminId], references: [id])
+
+  @@index([adminId, createdAt])
+  @@index([action, createdAt])
+}
+
+
+// --- Form Builder ---
+
+model FormDefinition {
+  id        String       @id @default(uuid())
+  title     String
+  eventId   String       @unique // One form per event
+  event     Event        @relation(fields: [eventId], references: [id])
+  versions  FormVersion[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model FormVersion {
+  id               String         @id @default(uuid())
+  formDefinitionId String
+  formDefinition   FormDefinition @relation(fields: [formDefinitionId], references: [id])
+  version          Int
+  schema           Json           // The form fields structure
+  isActive         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  submissions      FormSubmission[]
+  
+  @@unique([formDefinitionId, version])
+}
+
+model FormSubmission {
+  id            String      @id @default(uuid())
+  formVersionId String
+  formVersion   FormVersion @relation(fields: [formVersionId], references: [id])
+  profileId     String
+  profile       Profile     @relation(fields: [profileId], references: [id])
+  data          Json        // The answers
+  gpsLocation   Json?       // Separate, access-controlled GPS column if activity form collects with consent
+  createdAt     DateTime    @default(now())
+  notes         ApplicantNote[]
+  screeningResult ScreeningResult?
+  invitation      EventInvitation?
+  paymentStatus   PaymentStatus @default(UNPAID)
+  paymentTransactions PaymentTransaction[]
+  circularApplication CircularApplication?
+
+  @@unique([formVersionId, profileId])
+  @@index([formVersionId, createdAt])
+  @@index([profileId, createdAt])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model SupersededFormSubmission {
+  id                   String   @id @default(uuid())
+  originalSubmissionId String
+  formVersionId        String
+  profileId            String
+  data                 Json
+  gpsLocation          Json?
+  createdAt            DateTime
+  supersededAt         DateTime @default(now())
+  reason               String   @default("DUPLICATE_SUBMISSION")
+
+  @@index([formVersionId, profileId])
+}
+
+// --- Screening Engine ---
+
+model ScreeningCriteria {
+  id        String   @id @default(uuid())
+  eventId   String   @unique
+  event     Event    @relation(fields: [eventId], references: [id])
+  rules     Json     // The AND/OR logic structure
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ScreeningResult {
+  id               String         @id @default(uuid())
+  formSubmissionId String         @unique
+  formSubmission   FormSubmission @relation(fields: [formSubmissionId], references: [id])
+  outcome          String         // ELIGIBLE, NOT_ELIGIBLE, WAITLIST
+  reasonCode       String?
+  reasonEn         String?
+  reasonBn         String?
+  rank             Int?
+  points           Int?
+  isOverridden     Boolean        @default(false)
+  overriddenBy     String?
+  overrideReason   String?
+  overriddenAt     DateTime?
+  originalOutcome  String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([outcome])
+  @@index([rank])
+  @@index([isOverridden])
+}
+
+// --- Hierarchy & Content ---
+
+model GeoUnit {
+  id       String    @id @default(uuid())
+  name     String
+  nameBn   String?
+  type     String    // division, district, upazila, union
+  parentId String?
+  parent   GeoUnit?  @relation("GeoHierarchy", fields: [parentId], references: [id])
+  children GeoUnit[] @relation("GeoHierarchy")
+  
+  divisionProfiles Profile[] @relation("ProfileDivision")
+  districtProfiles Profile[] @relation("ProfileDistrict")
+  upazilaProfiles  Profile[] @relation("ProfileUpazila")
+  unionProfiles    Profile[] @relation("ProfileUnion")
+  circularAllocations CircularDistrictAllocation[]
+  circularApps        CircularApplication[] @relation("CircularAppDistrict")
+  circularProfileDistrictApps CircularApplication[] @relation("CircularAppProfileDistrictGeo")
+  
+  @@index([parentId])
+  @@index([type])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  senderId  String
+  receiverId String
+  content   String
+  createdAt DateTime @default(now())
+  
+  @@index([senderId])
+  @@index([receiverId])
+}
+
+model Delivery {
+  id        String   @id @default(uuid())
+  reference String   @unique // e.g. tracking number
+  status    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model NotificationTemplate {
+  id        String   @id @default(uuid())
+  name      String
+  subject   String?
+  body      String
+  channel   String   // SMS, EMAIL, PUSH
+  version   Int      @default(1)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([name, version])
+}
+
+model NotificationLog {
+  id             String   @id @default(uuid())
+  templateId     String
+  receiverId     String?
+  channel        String
+  status         String
+  providerId     String?
+  cost           Decimal?
+  idempotencyKey String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model ManualFix {
+  id         String   @id @default(uuid())
+  itemName   String
+  itemMobile String
+  reason     String
+  createdAt  DateTime @default(now())
+}
+
+enum EventState {
+  DRAFT
+  UPCOMING
+  APPLICATIONS_OPEN
+  APPLICATIONS_CLOSED
+  SCREENING
+  ONGOING
+  COMPLETED
+  ARCHIVED
+}
+
+model Event {
+  id                String      @id @default(uuid())
+  title             String
+  type              String
+  objective         String
+  scheduleStart     DateTime
+  scheduleEnd       DateTime
+  venue             String
+  duration          String
+  eligibility       String
+  content           String
+  seats             Int
+  applicationWindowStart DateTime
+  applicationWindowEnd   DateTime
+  instructions      String
+  bannerUrl         String?
+  state             EventState  @default(DRAFT)
+  attendeeCount     Int         @default(0)
+  reportText        String?
+  isPaid            Boolean     @default(false)
+  fee               Float       @default(0)
+  isOnline          Boolean     @default(false)
+  meetingPlatform   String?     @default("ZOOM")
+  meetingUrl        String?
+  meetingPassword   String?
+  autoCreateMeeting Boolean     @default(true)
+  recordingUrl      String?
+  recordingNotes    String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  
+  trainers          Trainer[]   @relation("EventTrainers")
+  albums            Album[]
+  notices           Notice[]
+  videos            EventVideo[]
+  formDefinition    FormDefinition?
+  screeningCriteria ScreeningCriteria?
+  invitations       EventInvitation[]
+  checkIns          CheckIn[]
+  certificates      Certificate[]
+  certificateTemplates CertificateTemplate[]
+  classSessions     ClassSession[]
+  payments          PaymentTransaction[]
+  trainingCircular  TrainingCircular?
+
+  @@index([state, applicationWindowStart, applicationWindowEnd])
+  @@index([state, scheduleStart])
+  @@index([createdAt])
+}
+
+model Trainer {
+  id        String   @id @default(uuid())
+  name      String
+  bio       String?
+  photoUrl  String?
+  events    Event[]  @relation("EventTrainers")
+  classSessions ClassSession[]
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Album {
+  id        String   @id @default(uuid())
+  title     String
+  eventId   String?
+  event     Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  photos    Photo[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model Photo {
+  id        String   @id @default(uuid())
+  url       String
+  title     String?
+  albumId   String
+  album     Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model EventVideo {
+  id        String   @id @default(uuid())
+  url       String
+  title     String?
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Notice {
+  id          String    @id @default(uuid())
+  title       String
+  content     String
+  isPinned    Boolean   @default(false)
+  isPublished Boolean   @default(true)
+  eventId     String?
+  event       Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  link        String?
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  circulars   TrainingCircular[]
+
+  @@index([isPublished])
+  @@index([eventId])
+}
+
+enum ArticleStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+}
+
+model Article {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  category  String
+  tags      String[]
+  status    ArticleStatus @default(DRAFT)
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  publishedAt DateTime?
+}
+
+model OTP {
+  id        String   @id @default(uuid())
+  mobile    String
+  codeHash  String
+  expiry    DateTime
+  attempts  Int      @default(0)
+  ipAddress String
+  purpose   String   @default("AUTH")
+  createdAt DateTime @default(now())
+
+  @@index([mobile])
+  @@index([purpose])
+}
+
+model DeviceSession {
+  id         String   @id @default(uuid())
+  profileId  String
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique
+  deviceId   String
+  deviceName String?
+  ipAddress  String
+  userAgent  String?
+  lastActive DateTime @default(now())
+  expiresAt  DateTime
+  isRevoked  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([profileId])
+  @@index([deviceId])
+}
+
+enum MagicLinkPurpose {
+  ACTION
+  SESSION
+}
+
+enum MagicLinkScope {
+  REPORT_UPLOAD
+  KHUTBA_CONFIRMATION
+  CLASS_JOIN
+  POLL_RESPONSE
+  PORTAL_LOGIN
+}
+
+model MagicLink {
+  id          String            @id @default(uuid())
+  tokenHash   String            @unique
+  token       String?           @unique
+  profileId   String?
+  profile     Profile?          @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  mobile      String?
+  purpose     MagicLinkPurpose  @default(ACTION)
+  scope       MagicLinkScope    @default(PORTAL_LOGIN)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  used        Boolean           @default(false)
+  clickedAt   DateTime?
+  clickCount  Int               @default(0)
+  channel     String?
+  campaign    String?
+  isSingleUse Boolean           @default(true)
+  isRevoked   Boolean           @default(false)
+  metadata    Json?             @default("{}")
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([profileId])
+  @@index([mobile])
+  @@index([purpose, scope])
+  @@index([expiresAt])
+}
+
+model MobileChangeRequest {
+  id          String   @id @default(uuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  oldMobile   String
+  newMobile   String
+  oldVerified Boolean  @default(false)
+  newVerified Boolean  @default(false)
+  status      String   @default("PENDING") // PENDING, COMPLETED, CANCELLED, EXPIRED
+  stepUpToken String?
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([profileId])
+}
+
+model OtpAuditLog {
+  id        String   @id @default(uuid())
+  mobile    String
+  action    String
+  ipAddress String
+  userAgent String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([mobile])
+  @@index([ipAddress])
+  @@index([createdAt])
+}
+
+model ContactInquiry {
+  id        String   @id @default(uuid())
+  senderName String
+  email      String
+  mobile     String
+  subject    String
+  message    String
+  status     String   @default("NEW")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  mobile    String?
+  subject   String?
+  message   String
+  status    String   @default("UNREAD")
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model EventInvitation {
+  id           String         @id @default(uuid())
+  submissionId String         @unique
+  submission   FormSubmission @relation(fields: [submissionId], references: [id])
+  eventId      String
+  event        Event          @relation(fields: [eventId], references: [id])
+  status       String         @default("INVITED") // INVITED, ACCEPTED, REJECTED, ATTENDED
+  qrToken      String         @unique
+  qrExpiry     DateTime
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+enum CheckInSyncStatus {
+  SYNCED
+  PENDING
+}
+
+enum CheckInStatus {
+  CHECKED_IN
+  WALK_IN
+}
+
+model CheckIn {
+  id            String            @id @default(uuid())
+  profileId     String
+  profile       Profile           @relation(fields: [profileId], references: [id])
+  eventId       String
+  event         Event             @relation(fields: [eventId], references: [id])
+  gateId        String
+  checkInTime   DateTime          @default(now())
+  status        CheckInStatus
+  syncStatus    CheckInSyncStatus @default(SYNCED)
+  offlineId     String? // for client-side tracking
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([profileId, eventId]) // Prevent duplicate scans
+}
+
+model ApplicantNote {
+  id           String         @id @default(uuid())
+  submissionId String
+  submission   FormSubmission @relation(fields: [submissionId], references: [id])
+  authorName   String
+  authorId     String
+  note         String
+  createdAt    DateTime       @default(now())
+
+  @@index([submissionId])
+}
+
+// --- Resource Library & Khutba Distribution ---
+
+enum ResourceType {
+  KHUTBA_PDF
+  BOOK_PDF
+  ARTICLE
+  VIDEO
+  SLIDE_DECK
+}
+
+enum VirusScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+}
+
+model Resource {
+  id               String          @id @default(uuid())
+  title            String
+  type             ResourceType
+  topic            String
+  language         String          @default("bn")
+  publishDate      DateTime        @default(now())
+  fileUrl          String
+  previewUrl       String?
+  checksum         String?
+  fileSize         Int?
+  mimeType         String?
+  virusScanStatus  VirusScanStatus @default(PENDING)
+  audienceCriteria Json?           @default("{}")
+  analytics        Json?           @default("{\"views\": 0, \"downloads\": 0}")
+  viewCount        Int             @default(0)
+  downloadCount    Int             @default(0)
+  isPublished      Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  accessLogs       ResourceAccess[]
+  khutbaSchedules  KhutbaSchedule[]
+
+  @@index([type])
+  @@index([topic])
+  @@index([publishDate])
+  @@index([virusScanStatus])
+  @@index([isPublished])
+}
+
+model ResourceAccess {
+  id           String    @id @default(uuid())
+  profileId    String
+  profile      Profile   @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  resourceId   String
+  resource     Resource  @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  openedAt     DateTime?
+  downloadedAt DateTime?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([profileId])
+  @@index([resourceId])
+  @@index([openedAt])
+  @@index([downloadedAt])
+}
+
+model KhutbaSchedule {
+  id                   String    @id @default(uuid())
+  fridayDate           DateTime
+  scheduledReleaseDate DateTime
+  resourceId           String?
+  resource             Resource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  topic                String
+  published            Boolean   @default(false)
+  publishedAt          DateTime?
+  notes                String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([fridayDate])
+  @@index([scheduledReleaseDate])
+  @@index([published])
+}
+
+// --- Digital Certificates & Verification ---
+
+enum CertificateStatus {
+  VALID
+  REVOKED
+}
+
+model CertificateTemplate {
+  id             String        @id @default(uuid())
+  title          String
+  eventId        String?
+  event          Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  layout         String        @default("CLASSIC_LANDSCAPE")
+  wording        String
+  signatoryName  String
+  signatoryTitle String
+  signatureUrl   String?
+  logoUrl        String?       @default("/assets/logo.png")
+  isDefault      Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  certificates   Certificate[]
+
+  @@index([eventId])
+  @@index([isDefault])
+}
+
+model Certificate {
+  id                String              @id @default(uuid())
+  certificateNumber String              @unique
+  eventId           String
+  event             Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  profileId         String
+  profile           Profile             @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  templateId        String?
+  template          CertificateTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  traineeName       String
+  eventTitle        String
+  issueDate         DateTime            @default(now())
+  grade             String?             @default("উত্তীর্ণ (A+)")
+  status            CertificateStatus   @default(VALID)
+  revokedAt         DateTime?
+  revocationReason  String?
+  version           Int                 @default(1)
+  qrToken           String              @unique
+  pdfPath           String?
+  metadata          Json?               @default("{}")
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@unique([profileId, eventId])
+  @@index([eventId])
+  @@index([profileId])
+  @@index([status])
+}
+
+model ClassSession {
+  id                     String       @id @default(uuid())
+  eventId                String?
+  event                  Event?       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  trainerId              String?
+  trainer                Trainer?     @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  title                  String
+  type                   String       @default("ONLINE")
+  platform               String?      @default("ZOOM")
+  venue                  String?
+  meetingUrl             String?
+  startTime              DateTime
+  endTime                DateTime
+  status                 String       @default("SCHEDULED")
+  duration               String?
+  sessionCategory        String?      @default("SKILL_SESSION")
+  minimumDurationMinutes Int?         @default(0)
+  audienceFilter         Json?
+  t1DaySent              Boolean      @default(false)
+  t1HourSent             Boolean      @default(false)
+  reconciledAt           DateTime?
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+
+  attendance             Attendance[]
+
+  @@index([eventId])
+  @@index([trainerId])
+  @@index([startTime])
+  @@index([status])
+}
+
+model Attendance {
+  id              String       @id @default(uuid())
+  classSessionId  String
+  classSession    ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  profileId       String
+  profile         Profile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  status          String       @default("PRESENT")
+  attendedAt      DateTime?    @default(now())
+  joinCount       Int          @default(1)
+  firstJoinedAt   DateTime?    @default(now())
+  lastJoinedAt    DateTime?    @default(now())
+  durationMinutes Int?         @default(0)
+  source          String       @default("MAGIC_LINK")
+  notes           String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([profileId, classSessionId])
+  @@index([classSessionId])
+  @@index([profileId])
+  @@index([status])
+}
+
+enum ActivityType {
+  KHUTBA
+  CLEANUP_CAMPAIGN
+  TREE_PLANTING
+  ONLINE_CLASS
+  HALAQA
+  OTHER
+}
+
+model ActivityTypeConfig {
+  id           String   @id @default(uuid())
+  code         String   @unique // e.g. "KHUTBA", "CLEANUP_CAMPAIGN", "TREE_PLANTING", "ONLINE_CLASS", "HALAQA", or custom slug
+  name         String   // English name
+  nameBn       String   // Bangla name
+  points       Int      @default(0) // Default points awarded
+  monthlyCap   Int?     // Max points allowed per month (null = uncapped)
+  evidenceType String   @default("PHOTO") // PHOTO, GPS_PHOTO, DOCUMENT, ATTENDANCE, NONE
+  active       Boolean  @default(true)
+  description  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ledgerEntries PointLedger[]
+
+  @@index([active])
+}
+
+enum ActivitySubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  NEEDS_REVIEW
+}
+
+model ActivitySubmission {
+  id              String                   @id @default(uuid())
+  profileId       String
+  profile         Profile                  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  type            ActivityType
+  activityCode    String?                  // Supports custom activity types beyond enum
+  title           String
+  description     String?
+  photoUrl        String?
+  pHash           String?                  // 16-char hex dHash for duplicate detection
+  isSuspicious    Boolean                  @default(false)
+  suspiciousReasons Json?                  @default("[]")
+  autoVerified    Boolean                  @default(false)
+  source          String                   @default("MAGIC_LINK")
+  isMonthlyReport Boolean                  @default(false)
+  reportMonth     String?                  // e.g. "2026-10"
+  capturedAt      DateTime?                // Extracted from EXIF or client timestamp
+  latitude        Float?
+  longitude       Float?
+  accuracy        Float?
+  gpsLocation     Json?
+  status          ActivitySubmissionStatus @default(PENDING)
+  pointsAwarded   Int                      @default(0)
+  reviewedBy      String?                  // AdminUser.id or "AUTO_SYSTEM"
+  reviewedAt      DateTime?
+  rejectionReason String?
+  metadata        Json?                    @default("{}")
+  feedHidden      Boolean                  @default(false)
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+
+  photos             SubmissionPhoto[]
+  pointLedgerEntries PointLedger[]
+
+  @@index([profileId])
+  @@index([type])
+  @@index([activityCode])
+  @@index([status])
+  @@index([pHash])
+  @@index([createdAt])
+  @@index([createdAt, status, feedHidden])
+}
+
+model SubmissionPhoto {
+  id           String             @id @default(uuid())
+  submissionId String
+  submission   ActivitySubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  url          String
+  pHash        String             // 16-character hex (64-bit difference hash)
+  width        Int?
+  height       Int?
+  sizeBytes    Int?
+  mimeType     String?
+  exifDate     DateTime?
+  createdAt    DateTime           @default(now())
+
+  @@index([submissionId])
+  @@index([pHash])
+}
+
+model PointLedger {
+  id                   String              @id @default(uuid())
+  profileId            String
+  profile              Profile             @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  submissionId         String?
+  submission           ActivitySubmission? @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+  activityType         ActivityType        @default(OTHER)
+  activityCode         String              @default("OTHER")
+  activityTypeConfigId String?
+  activityTypeConfig   ActivityTypeConfig? @relation(fields: [activityTypeConfigId], references: [id], onDelete: SetNull)
+  classSessionId       String?             // Link to online class session if awarded via attendance
+  points               Int                 // Positive for earning, negative for reversal/cancellation
+  balanceAfter         Int
+  reason               String
+  adminId              String?             // Admin who authorized reversal or adjustment
+  createdBy            String?             // AdminUser.id, "SYSTEM", or "ATTENDANCE_HOOK"
+  reversedBy           String?             // AdminUser.id who authorized reversal
+  isReversal           Boolean             @default(false)
+  reversalOfId         String?
+  reversalOf           PointLedger?        @relation("PointReversals", fields: [reversalOfId], references: [id])
+  reversals            PointLedger[]       @relation("PointReversals")
+  monthKey             String?             // e.g. "2026-11" for monthly aggregation
+  termesterKey         String?             // e.g. "2026-T3" for 4-month termester aggregation
+  yearKey              Int?                // e.g. 2026 for yearly aggregation
+  createdAt            DateTime            @default(now())
+
+  @@index([profileId])
+  @@index([submissionId])
+  @@index([activityType])
+  @@index([activityCode])
+  @@index([monthKey])
+  @@index([termesterKey])
+  @@index([yearKey])
+  @@index([createdAt])
+  @@index([profileId, createdAt])
+  @@index([monthKey, profileId])
+  @@index([yearKey, profileId])
+}
+
+// --- Phase 6: Secret Star Rating & History ---
+
+model RatingSnapshot {
+  id                 String   @id @default(uuid())
+  profileId          String
+  profile            Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  stars              Int      // 1 to 5
+  pointsRolling12M   Int      @default(0)
+  activityBreadth    Int      @default(0)
+  monthlyConsistency Int      @default(0)
+  percentile         Float    @default(0)
+  period             String   // e.g. "2026-11"
+  batchId            String?
+  metadata           Json?    @default("{}")
+  computedAt         DateTime @default(now())
+
+  @@index([profileId])
+  @@index([period])
+  @@index([stars])
+  @@index([computedAt])
+}
+
+model RatingBandingConfig {
+  id             String   @id @default(uuid())
+  name           String   @default("default") @unique
+  rules          Json     // Configured thresholds, weights, and percentiles
+  isActive       Boolean  @default(true)
+  updatedBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model CallLog {
+  id             String    @id @default(uuid())
+  profileId      String
+  profile        Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  callerAdminId  String
+  callerAdmin    AdminUser @relation(fields: [callerAdminId], references: [id])
+  outcome        String    // REACHED_WILL_RESUME, WRONG_NUMBER, RELOCATED, UNWELL, NOT_INTERESTED, ESCALATE
+  resultCode     String?   // Normalized code: reached-will resume, wrong number, relocated, unwell, not interested, escalate
+  notes          String
+  nextAction     String?   // Next action planned
+  callbackDate   DateTime? // Scheduled callback date
+  followUpDate   DateTime?
+  clearedRedFlag Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+
+  @@index([profileId])
+  @@index([callerAdminId])
+  @@index([createdAt])
+}
+
+model RetentionSetting {
+  id               String   @id @default(uuid())
+  inactivityDays   Int      @default(60)
+  responseCriteria String   @default("ANY") // "LINK_CLICK", "PORTAL_VISIT", "SUBMISSION", "ANY"
+  updatedBy        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// --- Phase 5.1: Automation Engine Core ---
+
+model IslamicCalendarSetting {
+  id         String   @id @default(uuid())
+  hijriYear  Int
+  hijriMonth Int
+  offsetDays Int      @default(0) // -1, 0, or +1
+  adjustedBy String?
+  reason     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([hijriYear, hijriMonth])
+}
+
+enum AutomationScheduleType {
+  CRON
+  HIJRI
+  MANUAL
+  EVENT_DRIVEN
+}
+
+enum AutomationRunStatus {
+  PENDING
+  PLANNING
+  QUEUED
+  RUNNING
+  PAUSED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum ExecutionLogStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model AutomationJob {
+  id              String                 @id @default(uuid())
+  name            String                 @unique
+  description     String?
+  scheduleType    AutomationScheduleType @default(CRON)
+  cronExpression  String?                // e.g. "0 9 * * 5" evaluated in Asia/Dhaka
+  hijriRule       Json?                  // e.g. { type: "MONTHLY_DAY", day: 12, time: "20:00", afterMaghrib: true }
+  audienceConfig  Json                   @default("{}") // Dynamic audience criteria
+  template        Json                   // { subject?: string, body: string, variables?: string[] }
+  channels        String[]               // ["SMS", "EMAIL"]
+  enabled         Boolean                @default(true)
+  nextRunAt       DateTime?
+  lastRunAt       DateTime?
+  createdBy       String?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  runs            AutomationJobRun[]
+  executionLogs   AutomationExecutionLog[]
+  alerts          AutomationAlert[]
+
+  @@index([scheduleType])
+  @@index([enabled])
+  @@index([nextRunAt])
+}
+
+model AutomationJobRun {
+  id              String              @id @default(uuid())
+  jobId           String
+  job             AutomationJob       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  runType         String              @default("MANUAL") // MANUAL, SCHEDULED, DRY_RUN
+  status          AutomationRunStatus @default(PENDING)
+  period          String              // e.g. "2026-11-22" for daily, "2026-W47", or run-id
+  audienceSize    Int                 @default(0)
+  queuedCount     Int                 @default(0)
+  sentCount       Int                 @default(0)
+  failedCount     Int                 @default(0)
+  clickedCount    Int                 @default(0)
+  estimatedCost   Float               @default(0.0) // BDT estimated cost
+  sampleMessage   String?             // Sample rendered message preview
+  sampleRecipients Json?              // First N sample recipients preview (sanitized)
+  errorMessage    String?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  executionLogs   AutomationExecutionLog[]
+  alerts          AutomationAlert[]
+
+  @@index([jobId])
+  @@index([status])
+  @@index([period])
+  @@index([createdAt])
+}
+
+model AutomationExecutionLog {
+  id              String             @id @default(uuid())
+  jobId           String
+  job             AutomationJob      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  runId           String
+  run             AutomationJobRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
+  profileId       String
+  profile         Profile            @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  period          String             // For idempotency: unique per (jobId, profileId, period)
+  channel         String             // SMS, EMAIL
+  status          ExecutionLogStatus @default(QUEUED)
+  recipient       String             // Mobile or email
+  messageContent  String?
+  cost            Float              @default(0.0)
+  externalId      String?            // Provider messageId or NotificationLog ID
+  error           String?
+  clickedAt       DateTime?
+  sentAt          DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@unique([jobId, profileId, period])
+  @@index([runId])
+  @@index([profileId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model AutomationAlert {
+  id        String         @id @default(uuid())
+  jobId     String?
+  job       AutomationJob? @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  runId     String?
+  run       AutomationJobRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  severity  String         @default("HIGH") // INFO, WARNING, HIGH, CRITICAL
+  message   String
+  details   Json?          @default("{}")
+  resolved  Boolean        @default(false)
+  createdAt DateTime       @default(now())
+
+  @@index([jobId])
+  @@index([runId])
+  @@index([resolved])
+  @@index([createdAt])
+}
+
+model ReviewPack {
+  id               String   @id @default(uuid())
+  termesterKey     String   // e.g. "2026-T1", "2026-T2", "2026-T3"
+  title            String
+  summaryStats     Json     @default("{}")
+  awardsCandidates Json     @default("[]")
+  inactiveFollowUp Json     @default("[]")
+  generatedAt      DateTime @default(now())
+  createdAt        DateTime @default(now())
+
+  @@index([termesterKey])
+  @@index([generatedAt])
+}
+
+model ReportEmailSetting {
+  id              String   @id @default("default")
+  recipients      Json     @default("[]") // Array of email strings
+  monthlyAutoSend Boolean  @default(true)
+  updatedAt       DateTime @updatedAt
+}
+
+enum BroadcastType {
+  HALAQA_ALERT
+  SHEIKH_VISIT
+  GENERAL_ALERT
+}
+
+enum BroadcastStatus {
+  DRAFT
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}
+
+model RegionalBroadcast {
+  id             String          @id @default(uuid())
+  title          String
+  type           BroadcastType   @default(GENERAL_ALERT)
+  message        String
+  channel        String          @default("SMS")
+
+  // Geographic Boundaries (Nullable = Nationwide/Whole Division etc.)
+  divisionId     String?
+  districtId     String?
+  upazilaId      String?
+  unionId        String?
+
+  // Specific event metadata
+  locationName   String?
+  eventTime      String?
+  startDate      DateTime?
+  endDate        DateTime?
+
+  includeRsvp    Boolean         @default(false)
+  dryRun         Boolean         @default(false)
+  status         BroadcastStatus @default(COMPLETED)
+
+  recipientCount Int             @default(0)
+  deliveredCount Int             @default(0)
+  failedCount    Int             @default(0)
+  rsvpYesCount   Int             @default(0)
+  rsvpNoCount    Int             @default(0)
+
+  createdById    String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sentAt         DateTime?
+
+  recipients     BroadcastRecipient[]
+
+  @@index([divisionId])
+  @@index([districtId])
+  @@index([upazilaId])
+  @@index([unionId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model BroadcastRecipient {
+  id             String            @id @default(uuid())
+  broadcastId    String
+  broadcast      RegionalBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  profileId      String
+  mobile         String
+  name           String?
+  status         String            @default("QUEUED") // QUEUED, SENT, FAILED
+  magicToken     String?           @unique
+  rsvpStatus     String?           // ACCEPTED, DECLINED
+  rsvpAt         DateTime?
+  errorMessage   String?
+  createdAt      DateTime          @default(now())
+
+  @@unique([broadcastId, profileId])
+  @@index([broadcastId, status])
+}
+
+// -------------------------------------------------------------
+// Emergency Support & Local Relief Team Models (Feature 023)
+// -------------------------------------------------------------
+
+enum EmergencyStatus {
+  ACTIVE
+  CLOSED
+  ARCHIVED
+}
+
+enum EmergencyResponseStatus {
+  PENDING
+  YES_READY
+  NO_UNABLE
+}
+
+model EmergencyCampaign {
+  id               String            @id @default(uuid())
+  title            String
+  disasterType     String            @default("FLOOD") // FLOOD, CYCLONE, FIRE, EARTHQUAKE, OTHER
+  status           EmergencyStatus   @default(ACTIVE)
+  divisionId       String?
+  districtId       String?
+  upazilaId        String?
+  unionId          String?
+  affectedAreaName String?
+  priorityLane     Boolean           @default(true) // Bypasses quiet hours
+  totalContacted   Int               @default(0)
+  yesCount         Int               @default(0)
+  noCount          Int               @default(0)
+  pendingCount     Int               @default(0)
+  createdById      String
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  recipients       EmergencyRecipient[]
+  reliefTeams      LocalReliefTeam[]
+  followUps        EmergencyFollowUp[]
+
+  @@index([status])
+  @@index([districtId])
+  @@index([upazilaId])
+  @@index([createdAt])
+}
+
+model EmergencyRecipient {
+  id             String                  @id @default(uuid())
+  campaignId     String
+  campaign       EmergencyCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  profileId      String
+  name           String
+  mobile         String
+  magicToken     String                  @unique
+  status         EmergencyResponseStatus @default(PENDING)
+  respondedAt    DateTime?
+  reminderCount  Int                     @default(0)
+  lastReminderAt DateTime?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  reliefTeam     LocalReliefTeam?
+
+  @@index([campaignId, status])
+}
+
+model LocalReliefTeam {
+  id            String             @id @default(uuid())
+  campaignId    String
+  campaign      EmergencyCampaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  recipientId   String             @unique
+  recipient     EmergencyRecipient @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  profileId     String
+  name          String
+  mobile        String
+  mosqueName    String?
+  mosqueAddress String?
+  latitude      Float?
+  longitude     Float?
+  isAvailable   Boolean            @default(true)
+  joinedAt      DateTime           @default(now())
+
+  @@index([campaignId])
+}
+
+model EmergencyFollowUp {
+  id             String            @id @default(uuid())
+  campaignId     String
+  campaign       EmergencyCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  message        String
+  recipientCount Int
+  sentAt         DateTime          @default(now())
+  createdById    String
+
+  @@index([campaignId])
+}
+
+enum AwardCycleStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+}
+
+model SocialPromotionCard {
+  id              String   @id @default(uuid())
+  submissionId    String?
+  profileId       String
+  profile         Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title           String
+  highlightQuote  String
+  locationText    String?
+  authorName      String
+  captionBangla   String
+  templateTheme   String   @default("EMERALD_GOLD")
+  cardImageUrl    String?
+  createdById     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([profileId])
+  @@index([createdAt])
+}
+
+model AwardCycle {
+  id                 String           @id @default(uuid())
+  title              String
+  year               Int              @default(2026)
+  cycleNumber        Int              // 1 (Jan-Apr), 2 (May-Aug), 3 (Sep-Dec)
+  status             AwardCycleStatus @default(ACTIVE)
+  startDate          DateTime
+  endDate            DateTime
+  topPerformerCount  Int              @default(10)
+  completedAt        DateTime?
+  createdById        String
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  winners            AwardWinner[]
+
+  @@index([year, cycleNumber])
+  @@index([status])
+}
+
+model AwardWinner {
+  id                  String      @id @default(uuid())
+  cycleId             String
+  cycle               AwardCycle  @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  profileId           String
+  profile             Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  rank                Int         // 1, 2, 3, etc.
+  totalPoints         Int
+  awardCategory       String      @default("শীর্ষ ইমাম সম্মাননা")
+  certificateIssued   Boolean     @default(false)
+  certificateNumber   String?
+  congratsMessageSent Boolean     @default(false)
+  congratsSentAt      DateTime?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  @@unique([cycleId, profileId])
+  @@index([cycleId, rank])
+}
+
+model ReunionEvent {
+  id            String              @id @default(uuid())
+  title         String
+  year          Int                 @default(2026)
+  eventDate     DateTime
+  venue         String
+  totalCapacity Int                 @default(500)
+  status        String              @default("ACTIVE") // ACTIVE, COMPLETED, ARCHIVED
+  createdById   String
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  invitations   ReunionInvitation[]
+
+  @@index([year])
+  @@index([status])
+}
+
+model ReunionInvitation {
+  id                String       @id @default(uuid())
+  reunionId         String
+  reunion           ReunionEvent @relation(fields: [reunionId], references: [id], onDelete: Cascade)
+  profileId         String
+  profile           Profile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  magicToken        String       @unique
+  rsvpStatus        String       @default("PENDING") // PENDING, ATTENDING, DECLINED
+  rsvpAt            DateTime?
+  seatNumber        String?      // e.g. "A-1", "VIP-05"
+  isTopPerformer    Boolean      @default(false)
+  specialHonourNote String?
+  checkedIn         Boolean      @default(false)
+  checkedInAt       DateTime?
+  qrToken           String       @unique
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@unique([reunionId, profileId])
+  @@index([reunionId])
+}
+
+// -------------------------------------------------------------
+// Payment Module (Feature 033)
+// -------------------------------------------------------------
+
+enum PaymentStatus {
+  UNPAID
+  INITIATED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentGateway {
+  SSLCOMMERZ
+  BKASH
+  NAGAD
+  SHURJOPAY
+}
+
+model PaymentTransaction {
+  id              String         @id @default(uuid())
+  transactionId   String         @unique // e.g. "ASF-PAY-20261123-1A2B3C"
+  submissionId    String?
+  submission      FormSubmission? @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+  eventId         String
+  event           Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  profileId       String
+  profile         Profile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  amount          Float
+  currency        String         @default("BDT")
+  gateway         PaymentGateway @default(BKASH)
+  paymentMethod   String?        // "bkash", "nagad", "visa", "mastercard"
+  status          PaymentStatus  @default(INITIATED)
+  bankTranId      String?
+  gatewayResponse Json?
+  paidAt          DateTime?
+  refundedAt      DateTime?
+  refundReason    String?
+  refundAdminId   String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([submissionId])
+  @@index([eventId])
+  @@index([profileId])
+  @@index([status])
+  @@index([gateway])
+  @@index([createdAt])
+}
+
+
+
+
+
+
+enum NewsletterStatus {
+  PENDING
+  CONFIRMED
+  UNSUBSCRIBED
+}
+
+model NewsletterSubscriber {
+  id                   String           @id @default(uuid())
+  email                String?          @unique
+  mobile               String?          @unique
+  status               NewsletterStatus @default(PENDING)
+  confirmTokenHash     String?          @unique
+  unsubscribeTokenHash String           @unique
+  confirmedAt          DateTime?
+  unsubscribedAt       DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+// --- District-Wise Imam Training Circulars (Additive Feature) ---
+
+enum CircularStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+enum DistrictAllocationStatus {
+  OPEN
+  CLOSED
+}
+
+enum CircularApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  NEEDS_CORRECTION
+  SELECTED
+  WAITLISTED
+  NOT_SELECTED
+  WITHDRAWN
+}
+
+model TrainingCircular {
+  id                           String         @id @default(uuid())
+  eventId                      String         @unique
+  event                        Event          @relation(fields: [eventId], references: [id])
+  noticeId                     String?
+  notice                       Notice?        @relation(fields: [noticeId], references: [id], onDelete: SetNull)
+  slug                         String         @unique
+  circularNo                   String         @unique
+  title                        String
+  summary                      String
+  body                         String
+  issuedAt                     DateTime?
+  pdfUrl                       String?
+  generatedPdfUrl              String?
+  status                       CircularStatus @default(DRAFT)
+  showInTicker                 Boolean        @default(false)
+  tickerText                   String?
+  tickerPriority               Int            @default(0)
+  allowMultipleSubjects        Boolean        @default(false)
+  requireProfileDistrictMatch  Boolean        @default(true)
+  allowCrossDistrictWithReview Boolean        @default(false)
+  allowWaitlist                Boolean        @default(true)
+  showCounts                   Boolean        @default(true)
+  createdAt                    DateTime       @default(now())
+  updatedAt                    DateTime       @updatedAt
+
+  subjects            CircularSubject[]
+  districtAllocations CircularDistrictAllocation[]
+  applications        CircularApplication[]
+
+  @@index([status])
+  @@index([slug])
+  @@index([showInTicker, tickerPriority])
+}
+
+model CircularSubject {
+  id         String           @id @default(uuid())
+  circularId String
+  circular   TrainingCircular @relation(fields: [circularId], references: [id], onDelete: Cascade)
+  code       String
+  titleBn    String
+  titleEn    String?
+  sortOrder  Int              @default(0)
+  createdAt  DateTime         @default(now())
+
+  districtQuotas CircularSubjectQuota[]
+
+  @@unique([circularId, code])
+  @@index([circularId, sortOrder])
+}
+
+model CircularDistrictAllocation {
+  id                 String                   @id @default(uuid())
+  circularId         String
+  circular           TrainingCircular         @relation(fields: [circularId], references: [id], onDelete: Cascade)
+  districtId         String
+  district           GeoUnit                  @relation(fields: [districtId], references: [id])
+  seats              Int
+  waitlistSeats      Int                      @default(0)
+  maxApplicationsCap Int?
+  venue              String?
+  startAt            DateTime?
+  endAt              DateTime?
+  coordinatorName    String?
+  coordinatorMobile  String?
+  deadlineOverride   DateTime?
+  status             DistrictAllocationStatus @default(OPEN)
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  subjectQuotas CircularSubjectQuota[]
+
+  @@unique([circularId, districtId])
+  @@index([circularId, status])
+  @@index([districtId])
+}
+
+model CircularSubjectQuota {
+  id           String                     @id @default(uuid())
+  allocationId String
+  allocation   CircularDistrictAllocation @relation(fields: [allocationId], references: [id], onDelete: Cascade)
+  subjectId    String
+  subject      CircularSubject            @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  seats        Int
+
+  @@unique([allocationId, subjectId])
+}
+
+model CircularApplication {
+  id                String                    @id @default(uuid())
+  applicationNo     String                    @unique
+  circularId        String
+  circular          TrainingCircular          @relation(fields: [circularId], references: [id], onDelete: Cascade)
+  districtId        String
+  district          GeoUnit                   @relation("CircularAppDistrict", fields: [districtId], references: [id])
+  formSubmissionId  String                    @unique
+  formSubmission    FormSubmission            @relation(fields: [formSubmissionId], references: [id])
+  profileId         String
+  profile           Profile                   @relation("CircularAppProfile", fields: [profileId], references: [id])
+  profileDistrictId String?
+  profileDistrict   GeoUnit?                  @relation("CircularAppProfileDistrictGeo", fields: [profileDistrictId], references: [id])
+  districtMismatch  Boolean                   @default(false)
+  subjectIds        String[]                  @default([])
+  status            CircularApplicationStatus @default(SUBMITTED)
+  statusReason      String?
+  correctionMessage String?
+  submittedAt       DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  edits CircularApplicationEdit[]
+  notes CircularApplicationNote[]
+
+  @@unique([circularId, profileId])
+  @@index([circularId, districtId])
+  @@index([circularId, status])
+  @@index([status])
+}
+
+model CircularApplicationEdit {
+  id                    String              @id @default(uuid())
+  circularApplicationId String
+  circularApplication   CircularApplication @relation(fields: [circularApplicationId], references: [id], onDelete: Cascade)
+  version               Int
+  previousData          Json
+  newData               Json
+  editedAt              DateTime            @default(now())
+
+  @@unique([circularApplicationId, version])
+  @@index([circularApplicationId])
+}
+
+model CircularApplicationNote {
+  id                    String              @id @default(uuid())
+  circularApplicationId String
+  circularApplication   CircularApplication @relation(fields: [circularApplicationId], references: [id], onDelete: Cascade)
+  adminId               String
+  admin                 AdminUser           @relation(fields: [adminId], references: [id])
+  note                  String
+  createdAt             DateTime            @default(now())
+
+  @@index([circularApplicationId, createdAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([profileId, isActive])
+}

@@ -1,0 +1,468 @@
+{
+  "health": {
+    "status": 200,
+    "shape": {
+      "status": "string",
+      "storage": {
+        "detail": "string",
+        "driver": "string",
+        "healthy": "boolean"
+      },
+      "timestamp": "string",
+      "uptime": "number"
+    }
+  },
+  "events_list": {
+    "status": 200,
+    "shape": [
+      {
+        "albums": ["empty"],
+        "applicationWindowEnd": "string",
+        "applicationWindowStart": "string",
+        "attendeeCount": "number",
+        "autoCreateMeeting": "boolean",
+        "bannerUrl": "null",
+        "classSessions": ["empty"],
+        "content": "string",
+        "createdAt": "string",
+        "duration": "string",
+        "eligibility": "string",
+        "fee": "number",
+        "id": "string",
+        "instructions": "string",
+        "isOnline": "boolean",
+        "isPaid": "boolean",
+        "meetingPlatform": "string",
+        "objective": "string",
+        "recordingNotes": "null",
+        "recordingUrl": "null",
+        "reportText": "null",
+        "scheduleEnd": "string",
+        "scheduleStart": "string",
+        "seats": "number",
+        "state": "string",
+        "title": "string",
+        "trainers": ["empty"],
+        "type": "string",
+        "updatedAt": "string",
+        "venue": "string",
+        "videos": ["empty"]
+      }
+    ]
+  },
+  "events_detail": {
+    "status": 200,
+    "shape": {
+      "albums": ["empty"],
+      "applicationWindowEnd": "string",
+      "applicationWindowStart": "string",
+      "attendeeCount": "number",
+      "autoCreateMeeting": "boolean",
+      "bannerUrl": "null",
+      "classSessions": ["empty"],
+      "content": "string",
+      "createdAt": "string",
+      "duration": "string",
+      "eligibility": "string",
+      "fee": "number",
+      "id": "string",
+      "instructions": "string",
+      "isOnline": "boolean",
+      "isPaid": "boolean",
+      "meetingPlatform": "string",
+      "objective": "string",
+      "recordingNotes": "null",
+      "recordingUrl": "null",
+      "reportText": "null",
+      "scheduleEnd": "string",
+      "scheduleStart": "string",
+      "seats": "number",
+      "state": "string",
+      "title": "string",
+      "trainers": ["empty"],
+      "type": "string",
+      "updatedAt": "string",
+      "venue": "string",
+      "videos": ["empty"]
+    }
+  },
+  "forms_event": {
+    "status": 200,
+    "shape": {
+      "createdAt": "string",
+      "eventId": "string",
+      "id": "string",
+      "title": "string",
+      "updatedAt": "string",
+      "versions": [
+        {
+          "createdAt": "string",
+          "formDefinitionId": "string",
+          "id": "string",
+          "isActive": "boolean",
+          "schema": {
+            "fields": ["empty"]
+          },
+          "version": "number"
+        }
+      ]
+    }
+  },
+  "notices_list": {
+    "status": 200,
+    "shape": {
+      "data": [
+        {
+          "content": "string",
+          "createdAt": "string",
+          "eventId": "string",
+          "expiresAt": "null",
+          "id": "string",
+          "isPinned": "boolean",
+          "isPublished": "boolean",
+          "link": "string",
+          "title": "string",
+          "updatedAt": "string"
+        }
+      ],
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "notices_detail": {
+    "status": 200,
+    "shape": {
+      "content": "string",
+      "createdAt": "string",
+      "event": {
+        "state": "string"
+      },
+      "eventId": "string",
+      "expiresAt": "null",
+      "id": "string",
+      "isPinned": "boolean",
+      "isPublished": "boolean",
+      "link": "string",
+      "title": "string",
+      "updatedAt": "string"
+    }
+  },
+  "articles_list": {
+    "status": 200,
+    "shape": {
+      "data": [
+        {
+          "authorId": "string",
+          "category": "string",
+          "content": "string",
+          "createdAt": "string",
+          "id": "string",
+          "publishedAt": "string",
+          "status": "string",
+          "tags": ["string"],
+          "title": "string",
+          "updatedAt": "string"
+        }
+      ],
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "articles_categories": {
+    "status": 200,
+    "shape": ["string"]
+  },
+  "trainers_list": {
+    "status": 200,
+    "shape": {
+      "data": [
+        {
+          "bio": "string",
+          "createdAt": "string",
+          "deletedAt": "null",
+          "events": ["object"],
+          "id": "string",
+          "name": "string",
+          "photoUrl": "string",
+          "updatedAt": "string"
+        }
+      ],
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "gallery_albums": {
+    "status": 200,
+    "shape": {
+      "data": ["empty"],
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "resources_list": {
+    "status": 200,
+    "shape": {
+      "items": [
+        {
+          "analytics": {
+            "downloads": "number",
+            "views": "number"
+          },
+          "audienceCriteria": {},
+          "checksum": "null",
+          "createdAt": "string",
+          "downloadCount": "number",
+          "fileSize": "null",
+          "fileUrl": "string",
+          "id": "string",
+          "isPublished": "boolean",
+          "language": "string",
+          "mimeType": "null",
+          "previewUrl": "null",
+          "publishDate": "string",
+          "title": "string",
+          "topic": "string",
+          "type": "string",
+          "updatedAt": "string",
+          "viewCount": "number",
+          "virusScanStatus": "string"
+        }
+      ],
+      "total": "number"
+    }
+  },
+  "geo_divisions": {
+    "status": 404,
+    "shape": {
+      "error": "string",
+      "message": "string",
+      "statusCode": "number"
+    }
+  },
+  "cert_verify_missing": {
+    "status": 404,
+    "shape": {
+      "error": "string",
+      "message": "string",
+      "statusCode": "number"
+    }
+  },
+  "otp_request_validation": {
+    "status": 400,
+    "shape": {
+      "error": "string",
+      "message": "string",
+      "statusCode": "number"
+    }
+  },
+  "magic_inspect_missing": {
+    "status": 200,
+    "shape": {
+      "errorMessage": "string",
+      "status": "string",
+      "valid": "boolean"
+    }
+  },
+  "trainee_me_unauth": {
+    "status": 404,
+    "shape": {
+      "error": "string",
+      "message": "string",
+      "statusCode": "number"
+    }
+  },
+  "admin_me": {
+    "status": 200,
+    "shape": {
+      "user": {
+        "email": "string",
+        "id": "string",
+        "isActive": "boolean",
+        "lastLoginAt": "string",
+        "mustChangePassword": "boolean",
+        "permissions": ["string"],
+        "role": "string",
+        "totpEnabled": "boolean"
+      }
+    }
+  },
+  "admin_events_stats": {
+    "status": 404,
+    "shape": {
+      "error": "string",
+      "message": "string",
+      "statusCode": "number"
+    }
+  },
+  "admin_notices_list": {
+    "status": 200,
+    "shape": {
+      "data": [
+        {
+          "content": "string",
+          "createdAt": "string",
+          "eventId": "string",
+          "expiresAt": "null",
+          "id": "string",
+          "isPinned": "boolean",
+          "isPublished": "boolean",
+          "link": "string",
+          "title": "string",
+          "updatedAt": "string"
+        }
+      ],
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "admin_articles_list": {
+    "status": 200,
+    "shape": {
+      "data": [
+        {
+          "authorId": "string",
+          "category": "string",
+          "content": "string",
+          "createdAt": "string",
+          "id": "string",
+          "publishedAt": "string",
+          "status": "string",
+          "tags": ["string"],
+          "title": "string",
+          "updatedAt": "string"
+        }
+      ],
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "admin_trainers_list": {
+    "status": 200,
+    "shape": {
+      "data": [
+        {
+          "bio": "string",
+          "createdAt": "string",
+          "deletedAt": "null",
+          "events": ["object"],
+          "id": "string",
+          "name": "string",
+          "photoUrl": "string",
+          "updatedAt": "string"
+        }
+      ],
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "admin_profiles_list": {
+    "status": 404,
+    "shape": {
+      "error": "string",
+      "message": "string",
+      "statusCode": "number"
+    }
+  },
+  "admin_audit_logs": {
+    "status": 404,
+    "shape": {
+      "error": "string",
+      "message": "string",
+      "statusCode": "number"
+    }
+  },
+  "admin_settings": {
+    "status": 200,
+    "shape": {
+      "hijriOffset": "number",
+      "hijriPreview": {
+        "hijriDate": {
+          "day": "number",
+          "dayOfWeekBn": "string",
+          "formattedDhakaDate": "string",
+          "isAfterMaghrib": "boolean",
+          "maghribTime": "string",
+          "month": "number",
+          "monthNameBn": "string",
+          "monthNameEn": "string",
+          "offsetApplied": "number",
+          "year": "number"
+        },
+        "jobs": ["empty"],
+        "jobsCount": "number",
+        "offsetDays": "number"
+      },
+      "kpiTargets": {
+        "annualTrainingTarget": "number",
+        "khutbaSubmissionRatePct": "number",
+        "monthlyActiveRatePct": "number"
+      },
+      "pointRules": [
+        {
+          "code": "string",
+          "monthlyCap": "null",
+          "nameBn": "string",
+          "points": "number"
+        }
+      ],
+      "prayerTimeDistrictOverrides": {},
+      "prayerTimeSource": "string",
+      "quietHours": {
+        "enabled": "boolean",
+        "endTime": "string",
+        "startTime": "string",
+        "timezone": "string"
+      },
+      "redFlag": {
+        "responseDefinition": "string",
+        "thresholdDays": "number"
+      },
+      "siteStatsOverrides": {
+        "enabled": "boolean",
+        "totalCertificates": "number",
+        "totalDistricts": "number",
+        "totalImams": "number",
+        "totalTrainings": "number"
+      },
+      "smsDisplay": {
+        "mode": "string",
+        "provider": "string",
+        "readOnlyInProduction": "boolean",
+        "senderId": "string"
+      }
+    }
+  },
+  "admin_users": {
+    "status": 200,
+    "shape": {
+      "users": [
+        {
+          "email": "string",
+          "failedLoginCount": "number",
+          "id": "string",
+          "isActive": "boolean",
+          "isLocked": "boolean",
+          "lastLoginAt": "string",
+          "lockedUntil": "null",
+          "mustChangePassword": "boolean",
+          "role": "string",
+          "totpEnabled": "boolean"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "as-sunnah-event-api",
+  "account_id": "fc31ba0e37bdf8432c841f3b92ae6adc",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "as_sunnah_event_db",
+      "database_id": "a3d48447-a854-4d87-9d7a-93e2479bc453"
+    }
+  ]
+}

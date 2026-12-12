@@ -1,0 +1,649 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/as-sunnah-fonts.css";
+@import "../styles/as-sunnah-typography.css";
+
+/* Dual-script font fallback: UbuntuSans for English/Latin/Numbers + Bornomala for Bangla */
+@font-face {
+  font-family: "Noto Serif Bengali";
+  src: url("/fonts/NotoSerifBengali-VariableFont_wdth,wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+/* Arabic Calligraphic Font Override when Arabic locale is active */
+html[lang="ar"],
+html[lang="ar"] body,
+html[lang="ar"] .font-sans,
+html[lang="ar"] .font-serif,
+:lang(ar) {
+  font-family: var(--font-amiri), "Amiri", "Traditional Arabic", serif !important;
+}
+
+@theme inline {
+  --color-brand-950: var(--brand-950);
+  --color-brand-900: var(--brand-900);
+  --color-brand-800: var(--brand-800);
+  --color-brand-600: var(--brand-600);
+  --color-brand-500: var(--brand-500);
+  --color-lime-500: var(--lime-500);
+  --color-lime-300: var(--lime-300);
+  --color-lime-100: var(--lime-100);
+  --color-accent-700: var(--accent-700);
+  --color-accent-500: var(--accent-500);
+  --color-accent-400: var(--accent-400);
+  --color-accent-300: var(--accent-300);
+  --color-accent-100: var(--accent-100);
+  --color-ivory: var(--ivory);
+  --color-sand: var(--sand);
+  --color-off-white: var(--off-white);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+
+  --color-primary: var(--color-primary);
+  --color-primary-text: var(--color-primary-text);
+  --color-primary-dark: var(--color-primary-dark);
+  --color-primary-deep: var(--color-primary-deep);
+  --color-primary-surface: var(--color-primary-surface);
+  --color-primary-light: var(--color-primary-light);
+
+  --color-secondary: var(--color-secondary);
+  --color-accent-gold: var(--color-accent-gold);
+  --color-accent-gold-light: var(--color-accent-gold-light);
+  --color-gold-border: var(--color-gold-border);
+  --color-gold-surface: var(--color-gold-surface);
+
+  --color-background: var(--color-background);
+  --color-surface-warm: var(--color-surface-warm);
+  --color-surface-subtle: var(--color-surface-subtle);
+
+  --color-foreground: var(--color-foreground);
+  --color-foreground-muted: var(--color-foreground-muted);
+  --color-foreground-subtle: var(--color-foreground-subtle);
+
+  --color-border: var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
+
+  --color-error: var(--color-error);
+  --color-error-surface: var(--color-error-surface);
+  --color-warning: var(--color-warning);
+  --color-warning-surface: var(--color-warning-surface);
+  --color-success: var(--color-success);
+  --color-success-surface: var(--color-success-surface);
+  --color-info: var(--color-info);
+  --color-info-surface: var(--color-info-surface);
+
+  --font-sans: var(--font-family-sans);
+  --font-serif: var(--font-family-serif);
+  --font-mono: var(--font-family-mono);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-dropdown: var(--shadow-dropdown);
+}
+
+/* ==========================================================================
+   Base Styles & Reset
+   ========================================================================== */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-background);
+    font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  *,
+  *::before,
+  *::after {
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.7;
+    letter-spacing: 0;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Bengali small text clarity enhancement */
+  p, span, li, dt, dd, label, button, input, a {
+    text-rendering: optimizeLegibility;
+    letter-spacing: 0;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary-dark);
+  }
+
+  /* Link styles for inline text links without custom text color */
+  a:not([class*="text-"]) {
+    transition: color var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+
+  a:not([class*="text-"]):hover {
+    color: var(--color-primary-text);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--color-foreground);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+}
+
+/* ==========================================================================
+   Layout Utilities
+   ========================================================================== */
+
+.container-site {
+  width: 100%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container-site {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-site {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+.section-padding {
+  padding-top: 3.5rem;
+  padding-bottom: 3.5rem;
+}
+
+@media (min-width: 768px) {
+  .section-padding {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+}
+
+.bg-gradient-hero {
+  background-color: #0A3022;
+  background-image: linear-gradient(135deg, #0A3022 0%, #004D27 50%, #0A291E 100%);
+}
+
+.content-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 500px;
+}
+
+/* ==========================================================================
+   Reusable Islamic Geometric Pattern Utility (Static, 4-6% Opacity)
+   ========================================================================== */
+
+.pattern-islamic {
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23006648' stroke-width='0.75' stroke-opacity='0.045'%3E%3Crect x='24' y='24' width='48' height='48'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3Cpath d='M0 0 L24 24 M96 0 L72 24 M0 96 L24 72 M96 96 L72 72 M48 0 L48 14 M48 82 L48 96 M0 48 L14 48 M82 48 L96 48'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+.pattern-islamic-dark {
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%238DC63F' stroke-width='0.75' stroke-opacity='0.065'%3E%3Crect x='24' y='24' width='48' height='48'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3Cpath d='M0 0 L24 24 M96 0 L72 24 M0 96 L24 72 M96 96 L72 72'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes gallery-play-aura {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.52);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.52);
+    opacity: 0;
+  }
+}
+
+/* Dual-script architecture: UbuntuSans for Latin/English + Bornomala for Bengali */
+header,
+header a,
+header button,
+header span,
+nav,
+nav a,
+nav button,
+nav span,
+aside nav,
+aside nav a,
+aside nav button,
+aside nav span,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+[role="button"],
+input[type="submit"],
+input[type="button"],
+a.inline-flex[class*="rounded-"] {
+  font-family: "UbuntuSans", "Bornomala", "Noto Sans Bengali", "Noto Serif Bengali", var(--font-noto-serif), system-ui, sans-serif;
+}
+
+/* Luminous Gold Foil Accents */
+.accent-foil {
+  background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 50%, #D97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  padding-top: 0.14em;
+  padding-bottom: 0.08em;
+  line-height: 1.38;
+}
+
+.accent-foil-bg {
+  background: var(--accent-foil);
+}
+
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0.94;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dropdownGlassIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-dropdown-glass {
+  animation: dropdownGlassIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+
+/* Luxury Glass Glint + Smooth Emerald Fill on Card CTA Buttons (Resting look unchanged) */
+.btn-sweep-emerald {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(0, 142, 72, 0.3);
+  background-color: #EBF7F0;
+  color: #008E48;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: color 280ms ease, border-color 280ms ease, background-color 280ms ease;
+}
+
+.btn-sweep-emerald::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #007A3D 0%, #008E48 100%);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.btn-sweep-emerald::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -45%;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg) translateX(0);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.btn-sweep-emerald:hover {
+  color: #FFFFFF;
+  border-color: #008E48;
+}
+
+.btn-sweep-emerald:hover::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.btn-sweep-emerald:hover::after {
+  transform: skewX(-22deg) translateX(460%);
+}
+
+.btn-sweep-emerald > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Water-Drop Concentric Ripple Effect for Hero Pill Buttons */
+.btn-hero-ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-hero-ripple::before,
+.btn-hero-ripple::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+}
+
+.btn-hero-ripple::before {
+  z-index: -2;
+  opacity: 0;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+}
+
+.btn-hero-ripple::after {
+  z-index: -1;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  opacity: 0;
+}
+
+.btn-hero-ripple:hover::before {
+  transform: translate(-50%, -50%) scale(1.15);
+  opacity: 1;
+}
+
+.btn-hero-ripple:hover::after {
+  animation: waterDropRing 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes waterDropRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.15);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 0;
+  }
+}
+
+.btn-hero-ripple-gold::before {
+  background: radial-gradient(circle, #F59E0B 0%, #D97706 100%);
+}
+
+.btn-hero-ripple-emerald::before {
+  background: radial-gradient(circle, #008E48 0%, #006648 100%);
+}
+
+.btn-hero-ripple-lime::before {
+  background: radial-gradient(circle, #65A30D 0%, #15803D 100%);
+}
+
+/* Smooth Diagonal Glass Glint & Micro-Lift for Solid Primary CTA Buttons */
+.btn-glint-primary {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    filter 220ms ease;
+}
+
+.btn-glint-primary::after {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: -45%;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg) translateX(0);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-glint-primary:hover {
+  transform: translateY(-1.5px);
+}
+
+.btn-glint-primary:hover::after {
+  transform: skewX(-22deg) translateX(480%);
+}
+
+.btn-glint-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Tactile 3D Glass Social Pill & Spring Orbit Footer Links */
+.footer-social-3d {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(0, 0, 0, 0.22) 100%);
+  color: #FFFFFF;
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+  transition:
+    transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 260ms ease,
+    background 260ms ease,
+    box-shadow 300ms ease,
+    color 240ms ease;
+}
+
+.footer-social-3d::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -55%;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-24deg) translateX(0);
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.footer-social-3d:hover {
+  transform: translateY(-4px) scale(1.06);
+  border-color: rgba(183, 222, 122, 0.72);
+  background: linear-gradient(180deg, rgba(0, 142, 72, 0.85) 0%, rgba(0, 68, 61, 0.95) 100%);
+  color: #DCFCE7;
+  box-shadow:
+    0 12px 24px rgba(0, 142, 72, 0.38),
+    0 0 18px rgba(141, 198, 63, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.32);
+}
+
+.footer-social-3d:hover::after {
+  transform: skewX(-24deg) translateX(420%);
+}
+
+.footer-social-3d svg {
+  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.footer-social-3d:hover svg {
+  transform: scale(1.12) rotate(-8deg);
+}
+
+.footer-social-3d:active {
+  transform: translateY(-1px) scale(0.96);
+}
+
+.footer-link-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(255, 255, 255, 0.78);
+  padding-bottom: 2px;
+  transition:
+    transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 240ms ease,
+    text-shadow 260ms ease;
+}
+
+.footer-link-3d::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, #B7DE7A 0%, #F4A340 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 9999px;
+}
+
+html[dir="rtl"] .footer-link-3d::after {
+  transform-origin: right center;
+}
+
+.footer-link-3d:hover {
+  transform: translateX(7px);
+  color: #D9F99D;
+  text-shadow: 0 2px 12px rgba(141, 198, 63, 0.32);
+}
+
+html[dir="rtl"] .footer-link-3d:hover {
+  transform: translateX(-7px);
+}
+
+.footer-link-3d:hover::after {
+  transform: scaleX(1);
+}
+
+/* Smooth Photographic Hover Zoom (both direct image hover & parent .group card hover) */
+.photo-zoom,
+.photo-zoom-subtle {
+  transition:
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 420ms ease;
+  will-change: transform;
+}
+
+.photo-zoom:hover,
+.group:hover .photo-zoom {
+  transform: scale(1.06);
+}
+
+.photo-zoom-subtle:hover,
+.group:hover .photo-zoom-subtle {
+  transform: scale(1.035);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-zoom,
+  .photo-zoom-subtle {
+    transition: none;
+  }
+  .photo-zoom:hover,
+  .group:hover .photo-zoom,
+  .photo-zoom-subtle:hover,
+  .group:hover .photo-zoom-subtle {
+    transform: none;
+  }
+}

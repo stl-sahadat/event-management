@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অ্যাডমিন ড্যাশবোর্ড - ইভেন্ট ম্যানেজমেন্ট</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2D5A27', secondary: '#D4AF37', background: '#F9F7F2', text: '#333333', error: '#A52A2A', } } }
+        }
+    </script>
+</head>
+<body class="bg-background text-text">
+    <div class="flex">
+        <aside class="w-64 bg-primary text-white h-screen p-4">
+            <h2 class="text-xl font-bold mb-6">অ্যাডমিন প্যানেল</h2>
+            <nav class="space-y-2">
+                <a href="admin_dashboard.html" class="block p-2 bg-primary-dark">ড্যাশবোর্ড</a>
+                <a href="admin_events.html" class="block p-2 hover:bg-primary-dark">ইভেন্ট তালিকা</a>
+                <a href="admin_red_flag.html" class="block p-2 hover:bg-primary-dark">রেড ফ্ল্যাগ লিস্ট</a>
+            </nav>
+        </aside>
+        <main class="flex-grow p-8">
+            <h1 class="text-3xl font-bold mb-6">লাইভ ড্যাশবোর্ড</h1>
+            <div class="grid grid-cols-2 gap-4">
+                <section class="bg-white p-6 rounded shadow-md">
+                    <h2 class="text-xl font-bold mb-4">কাজের ফিড (নিউজ-ফিড স্টাইল)</h2>
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-primary p-2">নতুন আবেদন জমা পড়েছে।</div>
+                        <div class="border-l-4 border-secondary p-2">ইভেন্ট আপডেট হয়েছে।</div>
+                    </div>
+                </section>
+                <section class="bg-white p-6 rounded shadow-md">
+                    <h2 class="text-xl font-bold mb-4">রেড ফ্ল্যাগ (জরুরী)</h2>
+                    <span class="bg-error text-white font-bold p-1 rounded">ইমাম আব্দুল্লাহ - অনুপস্থিতি</span>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

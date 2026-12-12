@@ -1,0 +1,26 @@
+{
+  "name": "আস্-সুন্নাহ ট্রেইনি পোর্টাল",
+  "short_name": "ট্রেইনি পোর্টাল",
+  "description": "আস্-সুন্নাহ ফাউন্ডেশন ট্রেইনি ও দাঈ পোর্টাল - প্রশিক্ষণ, খুতবা ও মাঠকর্ম ব্যবস্থাপনা",
+  "start_url": "/bn/trainee",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#008E48",
+  "orientation": "portrait-primary",
+  "lang": "bn",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/assets/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

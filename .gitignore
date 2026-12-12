@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env*
+!.env.example
+
+# Build outputs and caches
+dist/
+.next/
+.turbo/
+.open-next/
+.wrangler/
+
+# Uploads and temporary directories
+uploads/
+test-results/
+coverage/
+playwright-report/
+
+# Logs
+*.log
+*.jsonl
+apps/api/logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# TypeScript build cache & local dumps
+*.tsbuildinfo
+dump.rdb
+
+# Review & audit screenshots / large evidence artifacts
+review/
+docs/design/screenshots/
+
+# OS and Editor files
+.DS_Store
+Thumbs.db

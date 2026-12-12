@@ -1,0 +1,17 @@
+ID,Proposal Section,Epic,Story,Phase,Priority,Estimate
+S1-01,N/A,Public Site,As a visitor, I want to browse event details so that I can decide to apply.,P1,Must,M
+S1-02,N/A,Events,As an event admin, I want to create events so that applicants can register.,P1,Must,L
+S2-01,N/A,Identity & Magic Link,As an applicant, I want to login via magic link so that I don't need a password.,P1,Must,S
+S3-01,N/A,Application & Screening,As an applicant, I want to apply for events so that I can join.,P1,Must,L
+S3-02,N/A,Application & Screening,As a follow-up officer, I want to screen applicants so that we select the best candidates.,P2,Must,M
+S4-01,N/A,Automation Engine,As an admin, I want to automate follow-up emails so that we stay connected.,P3,Should,L
+S4-02,N/A,Notifications,As a trainee, I want to receive SMS notifications so that I don't miss updates.,P2,Must,S
+S5-01,N/A,Field Reports & Scoring,As a trained imam, I want to submit field reports so that the organization can track progress.,P4,Should,M
+S5-02,N/A,Ranking & Red Flag,As a senior authority, I want to see flagged trainees so that I can intervene.,P5,Could,L
+S6-01,N/A,Admin Portal,As a super admin, I want to manage users so that I can control access.,P1,Must,M
+S6-02,N/A,Live Dashboard,As a regional coordinator, I want to view a live dashboard so that I can see real-time status.,P3,Should,L
+S7-01,N/A,Security,As a super admin, I want to audit all actions so that we remain secure.,P1,Must,L
+S8-01,N/A,Reports,As a monitor, I want to generate performance reports so that we can evaluate effectiveness.,P4,Should,M
+S8-02,N/A,Trainee Portal,As a trained volunteer, I want to access my learning profile so that I can track my progress.,P2,Should,S
+S8-03,N/A,Resource Library,As a content editor, I want to manage library resources so that trainees have updated materials.,P2,Should,M
+S8-04,N/A,Regional Engagement,As a regional coordinator, I want to manage regional events so that we reach more people.,P5,Could,L

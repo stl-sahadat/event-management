@@ -1,0 +1,29 @@
+[
+  {
+    "id": "ASF-EVT-2024-IMAM",
+    "title": "জাতীয় ইমাম সম্মেলন ২০২৪",
+    "titleEn": "National Imam Conference 2024",
+    "state": "COMPLETED",
+    "scheduleStart": "2024-11-20T03:00:00.000Z",
+    "scheduleEnd": "2024-11-20T12:00:00.000Z",
+    "venue": "আস্-সুন্নাহ ফাউন্ডেশন কমপ্লেক্স, বাড্ডা, ঢাকা"
+  },
+  {
+    "id": "ASF-EVT-2023-DAWAH",
+    "title": "দাওয়াহ ও সমাজসেবা কর্মশালা ২০২৩",
+    "titleEn": "Dawah & Social Service Workshop 2023",
+    "state": "COMPLETED",
+    "scheduleStart": "2023-10-15T03:00:00.000Z",
+    "scheduleEnd": "2023-10-15T12:00:00.000Z",
+    "venue": "রাজশাহী অডিটোরিয়াম, রাজশাহী"
+  },
+  {
+    "id": "ASF-EVT-2022-RELIEF",
+    "title": "ত্রাণ ও পুনর্বাসন ভলান্টিয়ার ক্যাম্প ২০২২",
+    "titleEn": "Relief & Rehabilitation Volunteer Camp 2022",
+    "state": "COMPLETED",
+    "scheduleStart": "2022-07-10T03:00:00.000Z",
+    "scheduleEnd": "2022-07-10T12:00:00.000Z",
+    "venue": "সিলেট জেলা স্টেডিয়াম, সিলেট"
+  }
+]

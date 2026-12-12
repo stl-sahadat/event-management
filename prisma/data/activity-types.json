@@ -1,0 +1,47 @@
+[
+  {
+    "code": "KHUTBA",
+    "name": "Jumu'ah Khutba Delivered",
+    "nameBn": "জুমু'আ খুতবা প্রদান",
+    "points": 5,
+    "monthlyCap": 25,
+    "evidenceType": "PHOTO",
+    "description": "স্থানীয় মসজিদে জুমু'আর খুতবা সফলভাবে প্রদান"
+  },
+  {
+    "code": "CLEANUP_CAMPAIGN",
+    "name": "Cleanup Campaign Organized",
+    "nameBn": "পরিচ্ছন্নতা অভিযান পরিচালনা",
+    "points": 20,
+    "monthlyCap": 60,
+    "evidenceType": "GPS_PHOTO",
+    "description": "এলাকাভিত্তিক বা মসজিদ কেন্দ্রিক পরিচ্ছন্নতা কর্মসূচি পরিচালনা"
+  },
+  {
+    "code": "TREE_PLANTING",
+    "name": "Tree Planting Initiative",
+    "nameBn": "বৃক্ষরোপণ কর্মসূচি",
+    "points": 20,
+    "monthlyCap": 60,
+    "evidenceType": "GPS_PHOTO",
+    "description": "পরিবেশ সুরক্ষায় বৃক্ষরোপণ অভিযান পরিচালনা"
+  },
+  {
+    "code": "ONLINE_CLASS",
+    "name": "Online Class / Session Attendance",
+    "nameBn": "অনলাইন ক্লাস / সেশন উপস্থিতি",
+    "points": 20,
+    "monthlyCap": null,
+    "evidenceType": "ATTENDANCE",
+    "description": "আস-সুন্নাহ ফাউন্ডেশনের নির্ধারিত অনলাইন দক্ষতা ও পরামর্শ ক্লাসে যোগদান"
+  },
+  {
+    "code": "HALAQA",
+    "name": "Halaqa / Study Circle Conducted",
+    "nameBn": "হালাকা / দ্বীনি পাঠচক্র পরিচালনা",
+    "points": 15,
+    "monthlyCap": 45,
+    "evidenceType": "PHOTO",
+    "description": "স্থানীয় পর্যায়ে দ্বীনি তালিম বা পাঠচক্র আয়োজন"
+  }
+]

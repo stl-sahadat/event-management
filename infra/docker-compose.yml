@@ -1,0 +1,116 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-event_management}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-user} -d ${POSTGRES_DB:-event_management}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$${REDIS_PASSWORD:-dev-local-redis-pass}\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-dev-local-redis-pass}
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD:-dev-local-redis-pass}\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command: ["node", "apps/api/dist/apps/api/src/main.js"]
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgresql://user:password@postgres:5432/event_management?schema=public
+      JWT_SECRET: dev-insecure-jwt-secret-key-32-characters-minimum
+      RESOURCE_SIGNING_SECRET: dev-resource-hmac-signing-secret-key-32-chars
+      OTP_PEPPER: dev-insecure-otp-pepper-secret-key-32-chars
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-dev-local-redis-pass}
+      APP_URL: http://localhost:3000
+      WEB_URL: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      API_URL: http://localhost:3001
+      SHORT_LINK_BASE_URL: http://localhost:3000/l
+      STORAGE_DIR: uploads
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      SMTP_SECURE: "false"
+      SMTP_FROM: no-reply@as-sunnah.org
+      TZ: Asia/Dhaka
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command: ["node", "apps/api/dist/apps/api/src/worker.js"]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://user:password@postgres:5432/event_management?schema=public
+      JWT_SECRET: dev-insecure-jwt-secret-key-32-characters-minimum
+      RESOURCE_SIGNING_SECRET: dev-resource-hmac-signing-secret-key-32-chars
+      OTP_PEPPER: dev-insecure-otp-pepper-secret-key-32-chars
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-dev-local-redis-pass}
+      APP_URL: http://localhost:3000
+      WEB_URL: http://localhost:3000
+      SHORT_LINK_BASE_URL: http://localhost:3000/l
+      STORAGE_DIR: uploads
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      SMTP_SECURE: "false"
+      SMTP_FROM: no-reply@as-sunnah.org
+      TZ: Asia/Dhaka
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  minio:
+    image: minio/minio
+    command: server /data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads_data:

@@ -1,0 +1,129 @@
+/* Scoped Design Enhancements for As-Sunnah Foundation Admin Panel */
+/* Harmonizes Admin Console with As-Sunnah Foundation Official Typography & Palette */
+
+@font-face {
+  font-family: "UbuntuSans";
+  src: url("/fonts/UbuntuSans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bornomala";
+  src:
+    url("/fonts/Bornomala-Regular.woff2") format("woff2"),
+    url("/fonts/Bornomala-Regular.ttf") format("truetype");
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bornomala";
+  src:
+    url("/fonts/Bornomala-Bold.woff2") format("woff2"),
+    url("/fonts/Bornomala-Bold.ttf") format("truetype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.admin-font-root,
+.admin-theme {
+  --font-family-sans: "UbuntuSans", "Bornomala", sans-serif;
+  --font-family-serif: "UbuntuSans", "Bornomala", sans-serif;
+  --font-family-mono: "UbuntuSans", "Bornomala", ui-monospace, monospace;
+  --font-sans: "UbuntuSans", "Bornomala", sans-serif;
+  --font-serif: "UbuntuSans", "Bornomala", sans-serif;
+  --font-mono: "UbuntuSans", "Bornomala", ui-monospace, monospace;
+  font-family: "UbuntuSans", "Bornomala", sans-serif !important;
+  letter-spacing: normal;
+}
+
+.admin-font-root *,
+.admin-font-root *::before,
+.admin-font-root *::after {
+  font-family: "UbuntuSans", "Bornomala", sans-serif !important;
+  letter-spacing: normal;
+}
+
+.admin-theme {
+  --admin-canvas: #f6fbf7;
+  --admin-card: #ffffff;
+  --admin-card-subtle: #eff7f1;
+  --admin-sidebar: #0b462c;
+  --admin-sidebar-surface: #0e5a38;
+  --admin-sidebar-border: rgba(242, 184, 75, 0.25);
+  --admin-forest: #0e5a38;
+  --admin-accent: #007a3d;
+  --admin-accent-hover: #005c2e;
+  --admin-brass: #b45309;
+  --admin-brass-light: #fef08a;
+  --admin-hairline: rgba(15, 41, 32, 0.1);
+}
+
+.admin-parchment-bg {
+  background-color: #f6fbf7;
+  background-image:
+    radial-gradient(
+      ellipse 72% 48% at 14% 4%,
+      rgba(28, 168, 102, 0.08),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 64% 52% at 88% 16%,
+      rgba(126, 211, 33, 0.07),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 52% 96%,
+      rgba(28, 168, 102, 0.055),
+      transparent 70%
+    ),
+    radial-gradient(rgba(22, 163, 74, 0.04) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    24px 24px;
+}
+
+.admin-girih-panel {
+  background-color: #0b462c;
+  background-image:
+    linear-gradient(
+      135deg,
+      rgba(254, 240, 138, 0.05) 25%,
+      transparent 25%
+    ),
+    linear-gradient(
+      225deg,
+      rgba(254, 240, 138, 0.05) 25%,
+      transparent 25%
+    ),
+    linear-gradient(135deg, #0e5a38 0%, #0b462c 55%, #083823 100%);
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+}
+
+.admin-tabular {
+  font-variant-numeric: normal;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
