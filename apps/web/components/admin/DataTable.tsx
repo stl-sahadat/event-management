@@ -129,7 +129,7 @@ export default function DataTable<
             </button>
 
             {showColChooser && (
-              <div className="absolute right-0 top-full mt-1.5 w-48 bg-white border border-[#0F2920]/15 rounded-xl shadow-lg p-2.5 z-30">
+              <div className="absolute right-0 top-full mt-1.5 w-48 max-w-[calc(100vw-2rem)] bg-white border border-[#0F2920]/15 rounded-xl shadow-lg p-2.5 z-30">
                 <p className="text-[11px] font-semibold text-[#3F564C] mb-2">
                   কলাম প্রদর্শন করুন
                 </p>

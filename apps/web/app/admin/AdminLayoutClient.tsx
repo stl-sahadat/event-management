@@ -569,7 +569,7 @@ function AdminSidebarAndContent({
 
               {/* Search Results Dropdown */}
               {searchFocused && searchQuery.trim() && (
-                <div className="absolute right-0 top-full mt-1.5 w-72 bg-white rounded-xl shadow-[0_12px_32px_-4px_rgba(15,41,32,0.14)] border border-[#0F2920]/12 py-1.5 z-50">
+                <div className="absolute right-0 top-full mt-1.5 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-[0_12px_32px_-4px_rgba(15,41,32,0.14)] border border-[#0F2920]/12 py-1.5 z-50">
                   <div className="px-3 py-1 text-[11px] font-medium text-[#4B6358]">
                     ম্যাচিং মডিউল ({allFilteredItems.length})
                   </div>

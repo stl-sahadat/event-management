@@ -46,11 +46,52 @@ export function FilterSelector({
   mobileBreakpoint = "md",
 }: FilterSelectorProps) {
   const [open, setOpen] = useState(false);
+  const [popupLayout, setPopupLayout] = useState<{
+    left: number;
+    width: number;
+    openAbove: boolean;
+  }>({ left: 0, width: 260, openAbove: false });
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const mobileTriggerWrapRef = useRef<HTMLDivElement | null>(null);
   const popupId = useId();
 
   const activeOption =
     options.find((opt) => opt.id === value) ?? options[0] ?? null;
+
+  const updatePopupLayout = React.useCallback(() => {
+    if (typeof window === "undefined" || !mobileTriggerWrapRef.current) return;
+    const rect = mobileTriggerWrapRef.current.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const safeMargin = 16;
+    const maxAllowedWidth = Math.max(200, vw - safeMargin * 2);
+    const desiredWidth = Math.min(
+      Math.max(rect.width, 260),
+      Math.min(340, maxAllowedWidth),
+    );
+
+    const triggerCenter = rect.left + rect.width / 2;
+    const preferRightAlign = isRtl
+      ? triggerCenter >= vw * 0.35
+      : triggerCenter > vw * 0.5;
+    const idealViewportLeft = preferRightAlign
+      ? rect.right - desiredWidth
+      : rect.left;
+
+    const clampedViewportLeft = Math.max(
+      safeMargin,
+      Math.min(idealViewportLeft, vw - desiredWidth - safeMargin),
+    );
+
+    const spaceBelow = vh - rect.bottom;
+    const openAbove = spaceBelow < 240 && rect.top > 260;
+
+    setPopupLayout({
+      left: Math.round(clampedViewportLeft - rect.left),
+      width: Math.round(desiredWidth),
+      openAbove,
+    });
+  }, [isRtl]);
 
   useEffect(() => {
     if (!open) return;
@@ -66,15 +107,19 @@ export function FilterSelector({
       if (event.key === "Escape") setOpen(false);
     };
 
+    window.addEventListener("resize", updatePopupLayout);
+    window.addEventListener("scroll", updatePopupLayout, { passive: true });
     document.addEventListener("mousedown", handlePointerDown);
     document.addEventListener("touchstart", handlePointerDown, { passive: true });
     document.addEventListener("keydown", handleKeyDown);
     return () => {
+      window.removeEventListener("resize", updatePopupLayout);
+      window.removeEventListener("scroll", updatePopupLayout);
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("touchstart", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open]);
+  }, [open, updatePopupLayout]);
 
   const handleSelect = (opt: FilterSelectorOption) => {
     setOpen(false);
@@ -176,15 +221,21 @@ export function FilterSelector({
         })}
       </div>
 
-      {/* Mobile Compact Dropdown Trigger + Branded Popup */}
-      <div className={`${mobileVisibility} relative inline-block ${mobileClassName}`}>
+      {/* Mobile Compact Dropdown Trigger + Viewport-Clamped Branded Popup */}
+      <div
+        ref={mobileTriggerWrapRef}
+        className={`${mobileVisibility} relative inline-block max-w-full ${mobileClassName}`}
+      >
         <button
           type="button"
           aria-expanded={open}
           aria-controls={popupId}
           aria-label={ariaLabel || activeOption?.label || "Filter"}
-          onClick={() => setOpen((prev) => !prev)}
-          className={`inline-flex items-center justify-between gap-2.5 px-4 py-2 ${itemShapeClass} bg-gradient-to-r from-[#008E48] to-[#006648] text-white text-xs sm:text-sm font-semibold shadow-[0_6px_16px_rgba(0,122,61,0.28)] border border-[#00A859]/30 transition-all duration-200 active:scale-[0.98] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#008E48] focus-visible:outline-none min-h-[40px]`}
+          onClick={() => {
+            if (!open) updatePopupLayout();
+            setOpen((prev) => !prev);
+          }}
+          className={`max-w-full inline-flex items-center justify-between gap-2.5 px-4 py-2 ${itemShapeClass} bg-gradient-to-r from-[#008E48] to-[#006648] text-white text-xs sm:text-sm font-semibold shadow-[0_6px_16px_rgba(0,122,61,0.28)] border border-[#00A859]/30 transition-all duration-200 active:scale-[0.98] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#008E48] focus-visible:outline-none min-h-[40px]`}
         >
           <span className="inline-flex items-center gap-2 truncate">
             {activeOption?.icon ? (
@@ -217,9 +268,14 @@ export function FilterSelector({
           <div
             id={popupId}
             role="menu"
-            className={`absolute top-full mt-2 ${
-              isRtl ? "right-0" : "left-0"
-            } min-w-[220px] max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-slate-200/85 shadow-[0_14px_38px_rgba(0,46,41,0.18)] ring-1 ring-[#008E48]/15 p-1.5 z-50 flex flex-col gap-1`}
+            style={{
+              left: `${popupLayout.left}px`,
+              width: `${popupLayout.width}px`,
+              maxWidth: "calc(100vw - 32px)",
+            }}
+            className={`absolute ${
+              popupLayout.openAbove ? "bottom-full mb-2" : "top-full mt-2"
+            } max-h-[min(60vh,340px)] overflow-y-auto overscroll-contain rounded-2xl bg-white border border-slate-200/85 shadow-[0_14px_38px_rgba(0,46,41,0.18)] ring-1 ring-[#008E48]/15 p-1.5 z-50 flex flex-col gap-1`}
           >
             {options.map((opt) => {
               const isActive = opt.id === value;
@@ -235,7 +291,7 @@ export function FilterSelector({
                 <>
                   <span className="inline-flex items-center gap-2 min-w-0">
                     {opt.icon ? <span className="shrink-0">{opt.icon}</span> : null}
-                    <span className="truncate">{opt.label}</span>
+                    <span className="whitespace-normal leading-snug break-words">{opt.label}</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 shrink-0">
                     {typeof opt.count === "number" ? (

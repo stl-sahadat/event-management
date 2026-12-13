@@ -492,11 +492,13 @@ export default function GalleryClient({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
                 {/* Mobile Category Filter Dropdown Popup (< lg) */}
                 <div className="lg:hidden flex items-center justify-between gap-3 bg-white rounded-3xl p-4 border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)]">
-                  <span className="text-sm font-bold text-slate-600">
+                  <span className="text-sm font-bold text-slate-600 shrink-0">
                     {isEn ? "Album Category" : isAr ? "التصنيف" : "অ্যালবাম ক্যাটাগরি"}
                   </span>
                   <FilterSelector
                     mobileBreakpoint="lg"
+                    className="min-w-0 max-w-full"
+                    mobileClassName="max-w-full"
                     options={[
                       { id: "ALL", label: isEn ? "All" : isAr ? "الكل" : "সকল" },
                       ...albums.map((al) => ({ id: al.id, label: al.title })),
