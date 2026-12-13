@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
     },
-    sitemap: 'https://as-sunnah-foundation.org/sitemap.xml',
+    sitemap: "https://as-sunnah-event-management.pages.dev/sitemap.xml",
   }
 }

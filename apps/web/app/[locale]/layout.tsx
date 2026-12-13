@@ -59,15 +59,33 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  await headers(); // Opt into per-request x-nonce propagation for Next.js CSP nonces
+  const hdrs = await headers(); // Opt into per-request x-nonce propagation and resolve live host
   const t = await getTranslations({ locale, namespace: "Home" });
 
+  const rawHost = hdrs.get("x-forwarded-host") || hdrs.get("host") || "";
+  const cleanHost = rawHost.split(",")[0].trim();
+  const rawProto = hdrs.get("x-forwarded-proto") || (cleanHost.startsWith("localhost") || cleanHost.startsWith("10.") || cleanHost.startsWith("127.") ? "http" : "https");
+  const cleanProto = rawProto.split(",")[0].trim();
+  const siteOrigin = cleanHost
+    ? `${cleanProto}://${cleanHost}`
+    : process.env.NEXT_PUBLIC_SITE_URL || "https://as-sunnah-event-management.pages.dev";
+
+  const canonicalUrl = locale === "bn" ? siteOrigin : `${siteOrigin}/${locale}`;
+  const ogTitle = "As-Sunnah Event Management";
+  const pageTitle =
+    locale === "en"
+      ? "As-Sunnah Event Management"
+      : locale === "ar"
+        ? "As-Sunnah Event Management | إدارة فعاليات مؤسسة السنة"
+        : "As-Sunnah Event Management | আস্-সুন্নাহ ইভেন্ট ম্যানেজমেন্ট";
+  const ogImageUrl = `${siteOrigin}/og-image.png`;
+
   return {
-    metadataBase: new URL("https://as-sunnah-foundation.org"),
-    title: t("header"),
+    metadataBase: new URL(siteOrigin),
+    title: pageTitle,
     description: t("subHeader"),
     alternates: {
-      canonical: `https://as-sunnah-foundation.org/${locale}`,
+      canonical: canonicalUrl,
     },
     manifest: "/manifest.json",
     icons: {
@@ -84,19 +102,27 @@ export async function generateMetadata({
       title: "আস্-সুন্নাহ ট্রেইনি পোর্টাল",
     },
     openGraph: {
-      title: t("header"),
+      title: ogTitle,
       description: t("subHeader"),
-      url: `https://as-sunnah-foundation.org/${locale}`,
-      siteName: "As-Sunnah Foundation Event Management",
+      url: canonicalUrl,
+      siteName: "As-Sunnah Event Management",
       images: [
         {
-          url: "/og-image.jpg",
+          url: ogImageUrl,
           width: 1200,
           height: 630,
+          type: "image/png",
+          alt: "As-Sunnah Event Management",
         },
       ],
       locale: locale === "bn" ? "bn_BD" : locale === "ar" ? "ar_SA" : "en_US",
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description: t("subHeader"),
+      images: [ogImageUrl],
     },
   };
 }

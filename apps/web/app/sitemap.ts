@@ -27,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const cJson = await cRes.json();
         const rows = Array.isArray(cJson?.data) ? cJson.data : [];
         circularUrls = rows.map((c: { slug: string; issuedAt?: string }) => ({
-          url: `https://as-sunnah-foundation.org/bn/circulars/${c.slug}`,
+          url: `https://as-sunnah-event-management.pages.dev/bn/circulars/${c.slug}`,
           lastModified: c.issuedAt ? new Date(c.issuedAt) : new Date(),
           changeFrequency: "daily" as const,
           priority: 0.9,
@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const eventUrls = events.map((event: Event) => ({
-    url: `https://as-sunnah-foundation.org/bn/events/${event.id}`,
+    url: `https://as-sunnah-event-management.pages.dev/events/${event.id}`,
     lastModified: event.updatedAt
       ? new Date(event.updatedAt)
       : event.createdAt
@@ -51,13 +51,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     {
-      url: "https://as-sunnah-foundation.org",
+      url: "https://as-sunnah-event-management.pages.dev",
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: "https://as-sunnah-foundation.org/bn",
+      url: "https://as-sunnah-event-management.pages.dev/events",
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
