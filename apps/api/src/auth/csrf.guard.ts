@@ -15,6 +15,8 @@ const CSRF_EXEMPT_EXACT_PATHS = new Set<string>([
   "/auth/admin/login",
   "/auth/admin/demo-login",
   "/api/auth/admin/demo-login",
+  "/auth/trainee/demo-login",
+  "/api/auth/trainee/demo-login",
   "/otp/request",
   "/otp/send",
   "/otp/verify",

@@ -19,14 +19,20 @@ async function proxyRequest(
   const targetUrl = `${resolveApiBase()}/${targetPath}${request.nextUrl.search}`;
 
   const forwardHeaders = new Headers();
-  const contentType = request.headers.get("content-type");
-  if (contentType) forwardHeaders.set("content-type", contentType);
-  const auth = request.headers.get("authorization");
-  if (auth) forwardHeaders.set("authorization", auth);
-  const accept = request.headers.get("accept");
-  if (accept) forwardHeaders.set("accept", accept);
-  const cookie = request.headers.get("cookie");
-  if (cookie) forwardHeaders.set("cookie", cookie);
+  for (const headerName of [
+    "content-type",
+    "authorization",
+    "accept",
+    "cookie",
+    "x-csrf-token",
+    "x-xsrf-token",
+    "x-trainee-session-token",
+    "x-step-up-token",
+    "user-agent",
+  ]) {
+    const val = request.headers.get(headerName);
+    if (val) forwardHeaders.set(headerName, val);
+  }
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
   const body = hasBody ? await request.arrayBuffer() : undefined;

@@ -79,6 +79,8 @@ describe("CsrfGuard", () => {
     for (const url of [
       "/auth/admin/demo-login",
       "/api/auth/admin/demo-login",
+      "/auth/trainee/demo-login",
+      "/api/auth/trainee/demo-login",
       "/magic-link/send",
       "/auth/magic-link/send",
       "/api/magic-link/send",

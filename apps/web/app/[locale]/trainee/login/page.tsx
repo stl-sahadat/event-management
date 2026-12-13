@@ -5,7 +5,7 @@
 // Key Features: Large touch targets, instant feedback, automatic redirect to portal dashboard
 
 import React, { useState, useEffect, useRef, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import {
@@ -15,8 +15,33 @@ import {
 } from "../../../../lib/trainee-auth";
 import TurnstileWidget from "../../../../components/TurnstileWidget";
 
+const BENGALI_DIGITS = "০১২৩৪৫৬৭৮৯";
+
+function normalizeDigits(raw: string): string {
+  return raw.replace(/[০-৯]/g, (d) => String(BENGALI_DIGITS.indexOf(d)));
+}
+
+function sanitizeMobileInput(raw: string): string {
+  return normalizeDigits(raw).replace(/[^0-9]/g, "").slice(0, 11);
+}
+
+function sanitizeOtpInput(raw: string): string {
+  return normalizeDigits(raw).replace(/[^0-9]/g, "").slice(0, 6);
+}
+
+function isValidBdMobile(mobile: string): boolean {
+  return /^01[3-9]\d{8}$/.test(mobile);
+}
+
+function handleDigitBeforeInput(e: React.FormEvent<HTMLInputElement>) {
+  const inputEvent = e.nativeEvent as InputEvent | undefined;
+  const charData = inputEvent?.data;
+  if (charData && /[^0-9০-৯]/.test(charData)) {
+    e.preventDefault();
+  }
+}
+
 function TraineeLoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const locale = useLocale() || "bn";
   const isEn = locale === "en";
@@ -73,7 +98,9 @@ function TraineeLoginContent() {
             setSessionToken(data.sessionToken);
           }
           setMessage("লগইন সফল হয়েছে! ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে...");
-          setTimeout(() => router.push(`${prefix}/trainee`), 800);
+          setTimeout(() => {
+            window.location.assign(`${prefix}/trainee`);
+          }, 400);
         })
         .catch((err: unknown) => {
           setError(
@@ -90,17 +117,27 @@ function TraineeLoginContent() {
       if (existing) {
         traineeFetch("/api/trainee/dashboard")
           .then((res) => {
-            if (res.ok) router.push(`${prefix}/trainee`);
+            if (res.ok) window.location.assign(`${prefix}/trainee`);
           })
           .catch(() => {});
       }
     }
-  }, [searchParams, router, prefix]);
+  }, [searchParams, prefix]);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!mobile.trim()) {
       setError("অনুগ্রহ করে মোবাইল নম্বর প্রদান করুন");
+      return;
+    }
+    if (!isValidBdMobile(mobile)) {
+      setError(
+        isEn
+          ? "Please enter a valid 11-digit Bangladeshi mobile number (e.g. 017XXXXXXXX)."
+          : isAr
+            ? "يرجى إدخال رقم جوال صحيح مكون من ١١ رقماً."
+            : "সঠিক ১১-সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।",
+      );
       return;
     }
 
@@ -167,7 +204,9 @@ function TraineeLoginContent() {
       }
 
       setMessage("লগইন সফল হয়েছে! ড্যাশবোর্ডে প্রবেশ করা হচ্ছে...");
-      setTimeout(() => router.push(`${prefix}/trainee`), 600);
+      setTimeout(() => {
+        window.location.assign(`${prefix}/trainee`);
+      }, 300);
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "ওটিপি যাচাই করা সম্ভব হয়নি।",
@@ -181,6 +220,16 @@ function TraineeLoginContent() {
     e.preventDefault();
     if (!mobile.trim()) {
       setError("অনুগ্রহ করে মোবাইল নম্বর প্রদান করুন");
+      return;
+    }
+    if (!isValidBdMobile(mobile)) {
+      setError(
+        isEn
+          ? "Please enter a valid 11-digit Bangladeshi mobile number (e.g. 017XXXXXXXX)."
+          : isAr
+            ? "يرجى إدخال رقم جوال صحيح مكون من ١١ رقماً."
+            : "সঠিক ১১-সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।",
+      );
       return;
     }
 
@@ -231,8 +280,7 @@ function TraineeLoginContent() {
         setSessionToken(data.sessionToken);
       }
       setMessage("ডেমো ট্রেইনি হিসেবে লগইন সফল হয়েছে! প্রবেশ করা হচ্ছে...");
-      router.push(`${prefix}/trainee`);
-      router.refresh();
+      window.location.assign(`${prefix}/trainee`);
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "ডেমো ট্রেইনি লগইন ব্যর্থ হয়েছে।",
@@ -353,9 +401,14 @@ function TraineeLoginContent() {
                   <input
                     id="mobile"
                     type="tel"
+                    inputMode="numeric"
+                    pattern="01[3-9][0-9]{8}"
+                    maxLength={11}
+                    autoComplete="tel-national"
                     placeholder="017XXXXXXXX"
                     value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
+                    onBeforeInput={handleDigitBeforeInput}
+                    onChange={(e) => setMobile(sanitizeMobileInput(e.target.value))}
                     required
                     className="w-full px-4 py-3 rounded-xl border border-white/25 bg-white/12 text-white placeholder:text-ivory/50 text-base focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none min-h-[48px] backdrop-blur-sm"
                   />
@@ -402,10 +455,12 @@ function TraineeLoginContent() {
                     id="otp"
                     type="text"
                     inputMode="numeric"
+                    pattern="[0-9]*"
                     maxLength={6}
                     placeholder={isEn ? "Enter 6-digit code" : isAr ? "أدخل الرمز المكون من ٦ أرقام" : "৬-সংখ্যার কোড লিখুন"}
                     value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value)}
+                    onBeforeInput={handleDigitBeforeInput}
+                    onChange={(e) => setOtpCode(sanitizeOtpInput(e.target.value))}
                     required
                     className="w-full px-4 py-3 rounded-xl border border-white/25 bg-white/12 text-white placeholder:text-ivory/50 text-center tracking-widest text-xl font-bold focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none min-h-[48px]"
                   />
@@ -438,9 +493,14 @@ function TraineeLoginContent() {
               <input
                 id="magic-mobile"
                 type="tel"
+                inputMode="numeric"
+                pattern="01[3-9][0-9]{8}"
+                maxLength={11}
+                autoComplete="tel-national"
                 placeholder="017XXXXXXXX"
                 value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
+                onBeforeInput={handleDigitBeforeInput}
+                onChange={(e) => setMobile(sanitizeMobileInput(e.target.value))}
                 required
                 className="w-full px-4 py-3 rounded-xl border border-white/25 bg-white/12 text-white placeholder:text-ivory/50 text-base focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none min-h-[48px] backdrop-blur-sm"
               />
