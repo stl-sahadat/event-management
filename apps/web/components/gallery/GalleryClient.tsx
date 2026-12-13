@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -23,6 +23,119 @@ function buildAutoPlayYouTubeUrl(url: string): string {
   }
   const sep = url.includes("?") ? "&" : "?";
   return `${url.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}${sep}autoplay=1&rel=0&playsinline=1`;
+}
+
+/**
+ * Glossy 3D coin-and-ring play icon tailored to As-Sunnah Emerald & Pearl palette.
+ */
+function ThreeDPlayIcon() {
+  const uid = useId().replace(/:/g, "");
+  const rimGrad = `play-rim-${uid}`;
+  const coinGrad = `play-coin-${uid}`;
+  const triGrad = `play-tri-${uid}`;
+  const rimShine = `play-shine-${uid}`;
+  const triShadow = `play-shadow-${uid}`;
+
+  return (
+    <div className="relative flex items-center justify-center">
+      {/* Subtle outward emerald-pearl pulse aura */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 rounded-full bg-emerald-400/35 blur-[2px] [animation:gallery-play-aura_2.6s_cubic-bezier(0,0,0.2,1)_infinite]"
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 100"
+        className="relative w-16 h-16 sm:w-[74px] sm:h-[74px] drop-shadow-[0_10px_22px_rgba(0,46,41,0.48)] transition-all duration-300 ease-out group-hover:scale-110 group-hover:-translate-y-0.5 group-hover:drop-shadow-[0_14px_26px_rgba(0,142,72,0.5)]"
+      >
+        <defs>
+          {/* Molded 3D Emerald Torus Ring */}
+          <linearGradient id={rimGrad} x1="15%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stopColor="#2CD178" />
+            <stop offset="45%" stopColor="#008E48" />
+            <stop offset="100%" stopColor="#004D34" />
+          </linearGradient>
+          {/* Specular Top-Left Rim Highlight */}
+          <linearGradient id={rimShine} x1="20%" y1="0%" x2="80%" y2="70%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.72" />
+            <stop offset="55%" stopColor="#B7DE7A" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#004D34" stopOpacity="0" />
+          </linearGradient>
+          {/* Pearl White Tactile Coin Face */}
+          <radialGradient id={coinGrad} cx="36%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="68%" stopColor="#F4FAF6" />
+            <stop offset="100%" stopColor="#DCEAE1" />
+          </radialGradient>
+          {/* Raised 3D Emerald Play Triangle */}
+          <linearGradient id={triGrad} x1="18%" y1="12%" x2="88%" y2="88%">
+            <stop offset="0%" stopColor="#26C46F" />
+            <stop offset="50%" stopColor="#008E48" />
+            <stop offset="100%" stopColor="#00553A" />
+          </linearGradient>
+          {/* Soft Recessed Shadow under Raised Triangle */}
+          <filter id={triShadow} x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow
+              dx="0"
+              dy="2.4"
+              stdDeviation="2.2"
+              floodColor="#002E29"
+              floodOpacity="0.28"
+            />
+          </filter>
+        </defs>
+
+        {/* Pearl Coin Base */}
+        <circle cx="50" cy="50" r="40" fill={`url(#${coinGrad})`} />
+
+        {/* Subtle Inner Bevel Shadow along Ring Edge */}
+        <circle
+          cx="50"
+          cy="50"
+          r="39.5"
+          fill="none"
+          stroke="rgba(0, 68, 61, 0.16)"
+          strokeWidth="2.2"
+        />
+
+        {/* Glossy 3D Outer Emerald Torus Ring */}
+        <circle
+          cx="50"
+          cy="50"
+          r="43.5"
+          fill="none"
+          stroke={`url(#${rimGrad})`}
+          strokeWidth="8.5"
+        />
+        {/* Rim Specular Gloss Arc */}
+        <circle
+          cx="50"
+          cy="50"
+          r="44.8"
+          fill="none"
+          stroke={`url(#${rimShine})`}
+          strokeWidth="2.4"
+        />
+
+        {/* Softly Rounded Embossed 3D Emerald Play Triangle (optically dead-centered) */}
+        <g filter={`url(#${triShadow})`}>
+          <path
+            d="M 40.5 36.4 C 40.5 33.8 43.3 32.2 45.6 33.6 L 67.3 47.2 C 69.4 48.5 69.4 51.6 67.3 52.9 L 45.6 66.5 C 43.3 67.9 40.5 66.3 40.5 63.7 Z"
+            fill={`url(#${triGrad})`}
+          />
+          {/* Top-Left Tactile Highlight on Triangle */}
+          <path
+            d="M 41.6 36.8 C 41.6 34.9 43.7 33.8 45.3 34.8 L 65.4 47.4"
+            fill="none"
+            stroke="#9CF6C2"
+            strokeOpacity="0.55"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </g>
+      </svg>
+    </div>
+  );
 }
 
 export interface GalleryPhotoItem {
@@ -692,25 +805,8 @@ export default function GalleryClient({
                                               alt={video.title}
                                               className="w-full h-full object-cover photo-zoom group-hover:brightness-95"
                                             />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-black/10 to-transparent flex items-center justify-center">
-                                              <div className="relative flex items-center justify-center">
-                                                <span
-                                                  aria-hidden="true"
-                                                  className="absolute inset-0 rounded-full bg-white/35 backdrop-blur-xs [animation:gallery-play-aura_2.6s_cubic-bezier(0,0,0.2,1)_infinite]"
-                                                />
-                                                <span
-                                                  aria-hidden="true"
-                                                  className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/25 backdrop-blur-md border border-white/55 text-white flex items-center justify-center shadow-[0_8px_32px_rgba(0,0,0,0.28),inset_0_1px_1px_rgba(255,255,255,0.45)] group-hover:scale-110 group-hover:bg-white/35 transition-all duration-300"
-                                                >
-                                                  <svg
-                                                    className="w-6 h-6 sm:w-7 sm:h-7 ml-[1px] drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
-                                                    viewBox="0 0 24 24"
-                                                    fill="currentColor"
-                                                  >
-                                                    <path d="M8 5.75v12.5a1 1 0 0 0 1.53.85l10-6.25a1 1 0 0 0 0-1.7l-10-6.25A1 1 0 0 0 8 5.75z" />
-                                                  </svg>
-                                                </span>
-                                              </div>
+                                            <div className="absolute inset-0 bg-gradient-to-t from-[#041C14]/45 via-black/10 to-transparent flex items-center justify-center">
+                                              <ThreeDPlayIcon />
                                             </div>
                                           </div>
                                           <div className="p-5">
