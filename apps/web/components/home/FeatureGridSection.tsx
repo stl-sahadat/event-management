@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { SectionHeader } from "../ui/SectionHeader";
@@ -12,6 +12,8 @@ export default function FeatureGridSection() {
   const isEn = locale === "en";
   const isAr = locale === "ar";
   const prefix = locale === "bn" ? "" : `/${locale}`;
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [isVisible] = useState(true);
 
   const features = [
     {
@@ -60,30 +62,27 @@ export default function FeatureGridSection() {
           className="mb-12"
         />
 
-        <div className="flex overflow-x-auto md:overflow-visible snap-x snap-mandatory gap-5 p-3 -m-3 md:p-0 md:m-0 md:grid md:grid-cols-2 md:gap-6">
-          {features.map((feature) => (
+        <div
+          ref={gridRef}
+          className="flex overflow-x-auto md:overflow-visible snap-x snap-mandatory gap-5 p-3 -m-3 md:p-0 md:m-0 md:grid md:grid-cols-2 md:gap-6"
+        >
+          {features.map((feature, index) => (
             <article
               key={feature.num}
-              className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative overflow-hidden flex flex-col justify-between p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#008E48]/40 hover:shadow-[0_0_40px_rgba(0,122,61,0.16)]"
+              style={{
+                transitionDelay: isVisible ? `${index * 60}ms` : "0ms",
+              }}
+              className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative overflow-hidden flex flex-col justify-between p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)]"
             >
-              {/* Top Emerald-Gold Hairline & Ambient Spotlight on Hover (Zero Box Movement) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-8 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#008E48]/55 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(520px_circle_at_85%_0%,rgba(0,142,72,0.06),transparent_65%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-              />
               {/* Delicate Inner Islamic Geometric Pattern matching section backdrop */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 pattern-islamic opacity-45 transition-opacity duration-500 group-hover:opacity-80 [mask-image:radial-gradient(circle_at_85%_15%,black_0%,transparent_72%)]"
+                className="pointer-events-none absolute inset-0 pattern-islamic opacity-55 [mask-image:radial-gradient(circle_at_85%_15%,black_0%,transparent_72%)]"
               />
               <div className="relative z-10">
                 {/* Top Index Row: emerald numeral badge */}
                 <div className="flex items-center justify-between gap-4 mb-5">
-                  <span className="inline-flex items-center justify-center min-w-[3rem] h-10 px-3 rounded-xl bg-brand-800 text-ivory text-lg sm:text-xl font-bold font-sans shadow-xs transition-[background-color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-[#006648] group-hover:ring-2 group-hover:ring-[#F4A340]/55 group-hover:shadow-[0_4px_14px_rgba(0,122,61,0.28)]">
+                  <span className="inline-flex items-center justify-center min-w-[3rem] h-10 px-3 rounded-xl bg-brand-800 text-ivory text-lg sm:text-xl font-bold font-sans shadow-xs">
                     {feature.num}
                   </span>
                 </div>
@@ -103,7 +102,7 @@ export default function FeatureGridSection() {
                   className="group/link btn-sweep-emerald focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                 >
                   <span>{t("seeMore")}</span>
-                  <ArrowRightIcon className="w-3.5 h-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover/link:translate-x-1 rtl:group-hover:-translate-x-1 rtl:group-hover/link:-translate-x-1" />
+                  <ArrowRightIcon className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1 group-hover/link:translate-x-1" />
                 </Link>
               </div>
             </article>
