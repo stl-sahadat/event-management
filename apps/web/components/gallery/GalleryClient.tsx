@@ -26,114 +26,58 @@ function buildAutoPlayYouTubeUrl(url: string): string {
 }
 
 /**
- * Glossy 3D coin-and-ring play icon tailored to As-Sunnah Emerald & Pearl palette.
+ * Translucent 3D liquid-glass play orb tailored to As-Sunnah Emerald & Pearl palette.
  */
 function ThreeDPlayIcon() {
   const uid = useId().replace(/:/g, "");
-  const rimGrad = `play-rim-${uid}`;
-  const coinGrad = `play-coin-${uid}`;
-  const triGrad = `play-tri-${uid}`;
-  const rimShine = `play-shine-${uid}`;
-  const triShadow = `play-shadow-${uid}`;
+  const triGrad = `play-glass-tri-${uid}`;
+  const triShadow = `play-glass-shadow-${uid}`;
 
   return (
     <div className="relative flex items-center justify-center">
       {/* Subtle outward emerald-pearl pulse aura */}
       <span
         aria-hidden="true"
-        className="absolute inset-0 rounded-full bg-emerald-400/35 blur-[2px] [animation:gallery-play-aura_2.6s_cubic-bezier(0,0,0.2,1)_infinite]"
+        className="absolute inset-0 rounded-full bg-emerald-300/25 blur-[2px] [animation:gallery-play-aura_2.8s_cubic-bezier(0,0,0.2,1)_infinite]"
       />
-      <svg
+      {/* 3D Frosted Crystal Glass Orb */}
+      <span
         aria-hidden="true"
-        viewBox="0 0 100 100"
-        className="relative w-16 h-16 sm:w-[74px] sm:h-[74px] drop-shadow-[0_10px_22px_rgba(0,46,41,0.48)] transition-all duration-300 ease-out group-hover:scale-110 group-hover:-translate-y-0.5 group-hover:drop-shadow-[0_14px_26px_rgba(0,142,72,0.5)]"
+        className="relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-full bg-[#042419]/35 backdrop-blur-md border border-white/55 flex items-center justify-center shadow-[0_10px_28px_rgba(0,22,16,0.45),inset_0_1.5px_2px_rgba(255,255,255,0.7),inset_0_-3px_7px_rgba(0,142,72,0.45)] group-hover:scale-110 group-hover:bg-[#006648]/48 group-hover:border-white/80 group-hover:shadow-[0_14px_34px_rgba(0,142,72,0.45),inset_0_2px_3px_rgba(255,255,255,0.85),inset_0_-3px_8px_rgba(240,146,43,0.35)] transition-all duration-300 ease-out"
       >
-        <defs>
-          {/* Molded 3D Emerald Torus Ring */}
-          <linearGradient id={rimGrad} x1="15%" y1="10%" x2="85%" y2="90%">
-            <stop offset="0%" stopColor="#2CD178" />
-            <stop offset="45%" stopColor="#008E48" />
-            <stop offset="100%" stopColor="#004D34" />
-          </linearGradient>
-          {/* Specular Top-Left Rim Highlight */}
-          <linearGradient id={rimShine} x1="20%" y1="0%" x2="80%" y2="70%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.72" />
-            <stop offset="55%" stopColor="#B7DE7A" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#004D34" stopOpacity="0" />
-          </linearGradient>
-          {/* Pearl White Tactile Coin Face */}
-          <radialGradient id={coinGrad} cx="36%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="68%" stopColor="#F4FAF6" />
-            <stop offset="100%" stopColor="#DCEAE1" />
-          </radialGradient>
-          {/* Raised 3D Emerald Play Triangle */}
-          <linearGradient id={triGrad} x1="18%" y1="12%" x2="88%" y2="88%">
-            <stop offset="0%" stopColor="#26C46F" />
-            <stop offset="50%" stopColor="#008E48" />
-            <stop offset="100%" stopColor="#00553A" />
-          </linearGradient>
-          {/* Soft Recessed Shadow under Raised Triangle */}
-          <filter id={triShadow} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow
-              dx="0"
-              dy="2.4"
-              stdDeviation="2.2"
-              floodColor="#002E29"
-              floodOpacity="0.28"
-            />
-          </filter>
-        </defs>
-
-        {/* Pearl Coin Base */}
-        <circle cx="50" cy="50" r="40" fill={`url(#${coinGrad})`} />
-
-        {/* Subtle Inner Bevel Shadow along Ring Edge */}
-        <circle
-          cx="50"
-          cy="50"
-          r="39.5"
-          fill="none"
-          stroke="rgba(0, 68, 61, 0.16)"
-          strokeWidth="2.2"
+        {/* Top specular glass glint arc */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[2px] rounded-full bg-gradient-to-b from-white/30 via-transparent to-emerald-950/20"
         />
-
-        {/* Glossy 3D Outer Emerald Torus Ring */}
-        <circle
-          cx="50"
-          cy="50"
-          r="43.5"
-          fill="none"
-          stroke={`url(#${rimGrad})`}
-          strokeWidth="8.5"
-        />
-        {/* Rim Specular Gloss Arc */}
-        <circle
-          cx="50"
-          cy="50"
-          r="44.8"
-          fill="none"
-          stroke={`url(#${rimShine})`}
-          strokeWidth="2.4"
-        />
-
-        {/* Softly Rounded Embossed 3D Emerald Play Triangle (optically dead-centered) */}
-        <g filter={`url(#${triShadow})`}>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="relative w-7 h-7 sm:w-[30px] sm:h-[30px]"
+        >
+          <defs>
+            <linearGradient id={triGrad} x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="70%" stopColor="#F2FAF5" />
+              <stop offset="100%" stopColor="#D6EAE0" />
+            </linearGradient>
+            <filter id={triShadow} x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow
+                dx="0"
+                dy="2.5"
+                stdDeviation="2.6"
+                floodColor="#001F18"
+                floodOpacity="0.45"
+              />
+            </filter>
+          </defs>
           <path
-            d="M 40.5 36.4 C 40.5 33.8 43.3 32.2 45.6 33.6 L 67.3 47.2 C 69.4 48.5 69.4 51.6 67.3 52.9 L 45.6 66.5 C 43.3 67.9 40.5 66.3 40.5 63.7 Z"
+            filter={`url(#${triShadow})`}
+            d="M 32.5 22.8 C 32.5 18.6 37.1 16.0 40.8 18.2 L 77.6 41.3 C 81.0 43.4 81.0 48.4 77.6 50.5 L 40.8 73.6 C 37.1 75.8 32.5 73.2 32.5 69.0 Z"
             fill={`url(#${triGrad})`}
           />
-          {/* Top-Left Tactile Highlight on Triangle */}
-          <path
-            d="M 41.6 36.8 C 41.6 34.9 43.7 33.8 45.3 34.8 L 65.4 47.4"
-            fill="none"
-            stroke="#9CF6C2"
-            strokeOpacity="0.55"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-        </g>
-      </svg>
+        </svg>
+      </span>
     </div>
   );
 }
@@ -251,8 +195,7 @@ export default function GalleryClient({
   const [lightboxPhotos, setLightboxPhotos] = useState<LightboxPhoto[]>([]);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
-  // Video modal & inline playback state
-  const [activeVideo, setActiveVideo] = useState<GalleryVideoClip | null>(null);
+  // Inline video playback state
   const [inlinePlayingId, setInlinePlayingId] = useState<string | null>(null);
   const [videoClips, setVideoClips] = useState<GalleryVideoClip[]>(
     initialVideoClips || [],
@@ -764,33 +707,10 @@ export default function GalleryClient({
                                           <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-950 flex items-center justify-center">
                                             {renderVideoPlayer(video)}
                                           </div>
-                                          <div className="p-5 flex items-start justify-between gap-3">
+                                          <div className="p-5">
                                             <h3 className="font-bold text-[#006648] text-base sm:text-lg leading-snug line-clamp-2">
                                               {video.title}
                                             </h3>
-                                            <div className="flex items-center gap-1.5 shrink-0">
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  setInlinePlayingId(null);
-                                                  setActiveVideo(video);
-                                                }}
-                                                title={isEn ? "Expand player" : "বড় স্ক্রিনে দেখুন"}
-                                                aria-label={isEn ? "Expand player" : "বড় স্ক্রিনে দেখুন"}
-                                                className="px-2.5 py-1.5 rounded-lg bg-[#E8F6EE] text-[#006648] hover:bg-[#D1F0E0] text-xs font-semibold cursor-pointer transition-colors"
-                                              >
-                                                {isEn ? "Expand" : "বড় করুন"}
-                                              </button>
-                                              <button
-                                                type="button"
-                                                onClick={() => setInlinePlayingId(null)}
-                                                title={isEn ? "Close video" : "বন্ধ করুন"}
-                                                aria-label={isEn ? "Close video" : "বন্ধ করুন"}
-                                                className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-semibold cursor-pointer transition-colors"
-                                              >
-                                                ✕
-                                              </button>
-                                            </div>
                                           </div>
                                         </>
                                       ) : (
@@ -834,36 +754,6 @@ export default function GalleryClient({
                       )}
                     </div>
                   )}
-                </div>
-              </div>
-            )}
-
-            {/* Video Player Modal */}
-            {activeVideo && (
-              <div
-                className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm"
-                onClick={() => setActiveVideo(null)}
-              >
-                <div
-                  className="bg-neutral-950 rounded-2xl max-w-2xl w-full p-6 text-white space-y-4 border border-white/10"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                    <h3 className="text-base font-bold font-serif line-clamp-1">
-                      {activeVideo.title}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setActiveVideo(null)}
-                      className="text-white/70 hover:text-white p-2 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
-                    >
-                      ✕
-                    </button>
-                  </div>
-
-                  <div className="aspect-video bg-neutral-900 rounded-xl overflow-hidden flex items-center justify-center border border-white/10 text-center">
-                    {renderVideoPlayer(activeVideo)}
-                  </div>
                 </div>
               </div>
             )}
