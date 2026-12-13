@@ -34,6 +34,26 @@ export default function Header({
   const localePrefix = getLocalePrefix(locale);
   const homeHref = getHomeHref(locale);
   const normalizedPath = (pathname || "/").replace(/^\/bn(?=\/|$)/, "") || "/";
+  const normalizedNoLocale =
+    normalizedPath.replace(/^\/(en|ar)(?=\/|$)/, "") || "/";
+  const hasTopBannerBackdrop = [
+    "/",
+    "/about",
+    "/events",
+    "/events/calendar",
+    "/events/archive",
+    "/events/status",
+    "/gallery",
+    "/resources",
+    "/blog",
+    "/notice",
+    "/contact",
+    "/check-in",
+    "/circulars",
+    "/circulars/track",
+    "/privacy",
+    "/terms",
+  ].includes(normalizedNoLocale);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [hiddenPath, setHiddenPath] = useState<string | null>(null);
   const [hoveredState, setHoveredState] = useState<{ path: string; href: string } | null>(null);
@@ -165,12 +185,16 @@ export default function Header({
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-transform duration-300 ease-out ${
+      className={`${
+        hasTopBannerBackdrop
+          ? "fixed top-0 left-0 right-0"
+          : "sticky top-0 w-full"
+      } z-50 transition-transform duration-300 ease-out ${
         visible ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      {/* Bright Pearl Frosted Glass Bar: Crisp contrast over dark Hero & clean on scroll */}
-      <div className="w-full bg-white/95 backdrop-blur-xl border-b border-emerald-950/10 px-4 sm:px-6 lg:px-8 py-3.5 shadow-[0_6px_28px_-6px_rgba(0,46,41,0.12)]">
+      {/* Translucent Light Frosted Glass Bar matching Official As-Sunnah Header */}
+      <div className="w-full bg-white/92 supports-[backdrop-filter]:bg-white/75 backdrop-blur-md border-b border-white/40 px-4 sm:px-6 lg:px-8 py-3.5 shadow-[0_6px_28px_-6px_rgba(0,46,41,0.14)]">
         <div className="mx-auto w-full max-w-7xl flex items-center justify-between gap-4">
           {/* 1. Left: Official As-Sunnah Logo */}
           <Link
@@ -181,9 +205,13 @@ export default function Header({
             <AsSunnahLogo />
           </Link>
 
-          {/* 2. Center: Desktop Horizontal Navigation Links (Official As-Sunnah Scale & Clarity) */}
+          {/* 2. Center: Desktop Horizontal Navigation Links (Razor-Sharp Official Scale & Clarity) */}
           <nav
-            className="hidden lg:flex items-center gap-5 xl:gap-7 text-[15.5px] xl:text-[17px] font-semibold text-ink"
+            style={{
+              fontFamily:
+                "'UbuntuSans', 'Noto Sans Bengali', var(--font-noto-bengali), sans-serif",
+            }}
+            className="hidden lg:flex items-center gap-4 xl:gap-6 text-[17px] xl:text-[18.5px] font-medium text-[#0B1713] antialiased"
             aria-label={isEn ? "Main Navigation" : isAr ? "التنقل الرئيسي" : "প্রধান নেভিগেশন"}
           >
             {navLinks.map((item) => {
@@ -213,8 +241,8 @@ export default function Header({
                     prefetch={false}
                     className={`inline-flex items-center gap-1 transition-all duration-150 py-1.5 border-b-2 cursor-pointer whitespace-nowrap leading-6 ${
                       isActive
-                        ? "text-brand-700 font-bold border-brand-600"
-                        : "border-transparent text-ink hover:text-brand-700 hover:border-brand-600/40"
+                        ? "text-[#007A3D] font-semibold border-[#007A3D]"
+                        : "border-transparent text-[#0B1713] hover:text-[#007A3D] hover:border-[#007A3D]/45"
                     }`}
                   >
                     <span>{item.label}</span>

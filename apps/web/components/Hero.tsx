@@ -181,7 +181,7 @@ export default function Hero({ event: initialEvent }: HeroProps) {
   const currentSlide = HERO_SLIDES[slideIndex] || HERO_SLIDES[0];
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#061E16] pt-8 pb-12 text-ivory md:pt-12 md:pb-16">
+    <section className="relative isolate overflow-hidden bg-[#061E16] pt-24 pb-12 text-ivory md:pt-28 md:pb-16">
       {/* Seamless Full-Width Right-Weighted Photo Slider */}
       <div className="absolute inset-0 -z-20 w-full overflow-hidden pointer-events-none">
         {HERO_SLIDES.map((slide, idx) => (

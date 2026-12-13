@@ -20,7 +20,7 @@ export function PageHeaderBanner({
 }: PageHeaderBannerProps) {
   return (
     <section
-      className={`group relative w-full overflow-hidden bg-[#08241C] text-white min-h-[230px] sm:min-h-[280px] lg:min-h-[320px] flex items-center ${className}`}
+      className={`group relative w-full overflow-hidden bg-[#08241C] text-white min-h-[270px] sm:min-h-[320px] lg:min-h-[360px] flex items-center ${className}`}
     >
       <Image
         src={imageSrc}
@@ -40,7 +40,7 @@ export function PageHeaderBanner({
         className="absolute inset-0 bg-gradient-to-b from-[#061D17]/70 via-[#0A2920]/55 to-[#051812]/80 pointer-events-none"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-28 pb-12 sm:pt-32 sm:pb-16 text-center">
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-serif !text-white tracking-tight drop-shadow-sm">
           {title}
         </h1>

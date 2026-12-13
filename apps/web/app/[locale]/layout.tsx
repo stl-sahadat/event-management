@@ -148,6 +148,13 @@ export default async function LocaleLayout({
         />
         <link
           rel="preload"
+          href="/fonts/NotoSansBengali.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
           href="/fonts/Bornomala-Regular.woff2"
           as="font"
           type="font/woff2"
