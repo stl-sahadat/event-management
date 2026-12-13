@@ -14,7 +14,7 @@ export interface StaggerProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function Stagger({
   children,
-  delayStep = 60,
+  delayStep = 40,
   initialDelay = 0,
   className = "",
   "data-testid": testId = "motion-stagger",
@@ -36,10 +36,10 @@ export function Stagger({
       {childArray.map((child, index) => (
         <Reveal
           key={index}
-          delay={initialDelay + index * delayStep}
+          delay={initialDelay + Math.min(index, 4) * Math.min(delayStep, 35)}
           direction="up"
-          distance={16}
-          duration={350}
+          distance={10}
+          duration={240}
           className="h-full"
         >
           {child}

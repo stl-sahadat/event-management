@@ -78,6 +78,17 @@ export default function TraineeLayout({
     };
   }, []);
 
+  // Sync points/unread immediately when TraineeDashboardPage refreshes
+  useEffect(() => {
+    const handleSync = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ points?: number; unread?: number }>).detail;
+      if (typeof detail?.points === "number") setPoints(detail.points);
+      if (typeof detail?.unread === "number") setUnreadCount(detail.unread);
+    };
+    window.addEventListener("trainee-dashboard-points", handleSync);
+    return () => window.removeEventListener("trainee-dashboard-points", handleSync);
+  }, []);
+
   // Fetch summary for top bar and enforce auth redirect on 401/403
   useEffect(() => {
     if (isLoginPage) return;
@@ -87,7 +98,7 @@ export default function TraineeLayout({
       ? `/${localeMatch[1]}/trainee/login`
       : "/trainee/login";
 
-    traineeFetch("/api/trainee/dashboard")
+    traineeFetch("/api/trainee/dashboard", { cache: "no-store" })
       .then((res) => {
         if (res.status === 401 || res.status === 403) {
           clearSession();
@@ -99,7 +110,10 @@ export default function TraineeLayout({
       .then((data) => {
         if (data) {
           const livePoints =
-            data.gamification?.totalPoints ?? data.profile?.totalPoints;
+            data.gamification?.totalPoints ??
+            data.pointsSummary?.total ??
+            data.profile?.totalPoints ??
+            data.profile?.total_points;
           if (livePoints !== undefined) setPoints(livePoints);
           if (data.unreadNotificationsCount !== undefined)
             setUnreadCount(data.unreadNotificationsCount);

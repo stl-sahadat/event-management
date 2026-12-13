@@ -20,16 +20,19 @@ export function Ticker({
 }: TickerProps) {
   const motionOk = useMotionOk();
 
-  // If reduced motion is active, render as clean static list
+  // If reduced motion or mobile static fallback is active, render as clean rectangular list without dots
   if (!motionOk) {
     return (
       <div
         data-testid={testId}
-        className={`w-full overflow-x-auto p-3 rounded-full bg-white border border-[#DFE5E2] ${className}`}
+        className={`w-full overflow-x-auto px-4 py-3 rounded-2xl bg-white border border-slate-200/70 shadow-xs ${className}`}
       >
-        <ul className="flex flex-wrap gap-4 text-sm text-[var(--color-foreground)] list-disc list-inside">
+        <ul className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-4 text-sm text-[var(--color-foreground)] list-none m-0 p-0">
           {items.map((item, idx) => (
-            <li key={idx} className="font-medium">
+            <li
+              key={idx}
+              className="font-medium border-b border-slate-100 pb-2 last:border-b-0 last:pb-0 sm:border-b-0 sm:pb-0"
+            >
               {item}
             </li>
           ))}

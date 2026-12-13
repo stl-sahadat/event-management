@@ -6,8 +6,10 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { useLocale } from "next-intl";
 import { getCsrfToken } from "@/lib/csrf";
 import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
+import { toBengaliDigits } from "@/lib/date-utils";
 
 interface CheckInStats {
   eventId: string;
@@ -21,6 +23,12 @@ interface CheckInStats {
 }
 
 function CheckInContent() {
+  const locale = useLocale();
+  const isEn = locale === "en";
+  const isAr = locale === "ar";
+  const fmtNum = (val: string | number) =>
+    isEn || isAr ? String(val) : toBengaliDigits(val);
+
   const searchParams = useSearchParams();
   const initialEventId = searchParams.get("eventId") || "";
 
@@ -32,12 +40,6 @@ function CheckInContent() {
   const [stats, setStats] = useState<CheckInStats | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [completing, setCompleting] = useState<boolean>(false);
-  const [isOnline, setIsOnline] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      return navigator.onLine;
-    }
-    return true;
-  });
   const [feedback, setFeedback] = useState<{
     type: "success" | "duplicate" | "error";
     message: string;
@@ -50,21 +52,6 @@ function CheckInContent() {
   } | null>(null);
   const [reportNote, setReportNote] = useState<string>("");
   const [completedStatus, setCompletedStatus] = useState<string | null>(null);
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    if (typeof window !== "undefined") {
-      window.addEventListener("online", handleOnline);
-      window.addEventListener("offline", handleOffline);
-    }
-    return () => {
-      if (typeof window !== "undefined") {
-        window.removeEventListener("online", handleOnline);
-        window.removeEventListener("offline", handleOffline);
-      }
-    };
-  }, []);
 
   const getAuthHeaders = (includeCsrf = false): Record<string, string> => {
     const headers: Record<string, string> = {
@@ -130,13 +117,24 @@ function CheckInContent() {
   const handleCheckIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!eventId) {
-      setFeedback({ type: "error", message: "Please provide an Event ID" });
+      setFeedback({
+        type: "error",
+        message: isEn
+          ? "Please provide an Event ID"
+          : isAr
+            ? "يرجى إدخال رمز الفعالية"
+            : "অনুগ্রহ করে ইভেন্ট কোড লিখুন",
+      });
       return;
     }
     if (!qrToken && !mobile) {
       setFeedback({
         type: "error",
-        message: "Please enter a QR Token or Mobile number",
+        message: isEn
+          ? "Please enter a QR Token or Mobile number"
+          : isAr
+            ? "يرجى إدخال رمز QR أو رقم الجوال"
+            : "অনুগ্রহ করে কিউআর টোকেন অথবা মোবাইল নম্বর লিখুন",
       });
       return;
     }
@@ -170,13 +168,25 @@ function CheckInContent() {
         if (data.duplicate) {
           setFeedback({
             type: "duplicate",
-            message: data.message || "Attendee has already been checked in",
+            message:
+              data.message ||
+              (isEn
+                ? "Attendee has already been checked in"
+                : isAr
+                  ? "تم تسجيل حضور المشارك مسبقاً"
+                  : "অংশগ্রহণকারীর উপস্থিতি ইতোমধ্যে নিশ্চিত করা হয়েছে"),
             detail: data.checkIn,
           });
         } else {
           setFeedback({
             type: "success",
-            message: data.message || "Check-in confirmed successfully",
+            message:
+              data.message ||
+              (isEn
+                ? "Check-in confirmed successfully"
+                : isAr
+                  ? "تم تأكيد الحضور بنجاح"
+                  : "উপস্থিতি সফলভাবে নিশ্চিত করা হয়েছে"),
             detail: data.checkIn,
           });
           setQrToken("");
@@ -187,14 +197,25 @@ function CheckInContent() {
         setFeedback({
           type: "error",
           message:
-            data.message || "Check-in failed. Please verify credentials.",
+            data.message ||
+            (isEn
+              ? "Check-in failed. Please verify credentials."
+              : isAr
+                ? "فشل تسجيل الحضور. يرجى التحقق من البيانات."
+                : "চেক-ইন সম্পন্ন হয়নি। অনুগ্রহ করে তথ্য যাচাই করুন।"),
         });
       }
     } catch (err: unknown) {
       setFeedback({
         type: "error",
         message:
-          err instanceof Error ? err.message : "Network error during check-in",
+          err instanceof Error
+            ? err.message
+            : isEn
+              ? "Network error during check-in"
+              : isAr
+                ? "خطأ في الشبكة أثناء التسجيل"
+                : "চেক-ইন করার সময় নেটওয়ার্ক সমস্যা হয়েছে",
       });
     } finally {
       setLoading(false);
@@ -214,16 +235,30 @@ function CheckInContent() {
       if (res.ok) {
         const ev = await res.json();
         setCompletedStatus(
-          `Event successfully completed! Status: ${ev.state}. Attendees: ${ev.attendeeCount}`,
+          isEn
+            ? `Event successfully completed! Status: ${ev.state}. Attendees: ${ev.attendeeCount}`
+            : isAr
+              ? `اكتملت الفعالية بنجاح! الحالة: ${ev.state}. الحضور: ${ev.attendeeCount}`
+              : `ইভেন্ট সফলভাবে সম্পন্ন হয়েছে! অবস্থা: ${ev.state}। মোট উপস্থিতি: ${toBengaliDigits(ev.attendeeCount)} জন`,
         );
         await fetchStats(eventId);
       } else {
         const err = await res.json();
-        setCompletedStatus(`Failed to complete: ${err.message}`);
+        setCompletedStatus(
+          isEn
+            ? `Failed to complete: ${err.message}`
+            : isAr
+              ? `تعذر الإتمام: ${err.message}`
+              : `সম্পন্ন করা যায়নি: ${err.message}`,
+        );
       }
     } catch (e: unknown) {
       setCompletedStatus(
-        `Error completing event: ${e instanceof Error ? e.message : "Unknown error"}`,
+        isEn
+          ? `Error completing event: ${e instanceof Error ? e.message : "Unknown error"}`
+          : isAr
+            ? `خطأ أثناء إتمام الفعالية: ${e instanceof Error ? e.message : "خطأ غير معروف"}`
+            : `ইভেন্ট সম্পন্ন করতে ত্রুটি হয়েছে: ${e instanceof Error ? e.message : "অজানা ত্রুটি"}`,
       );
     } finally {
       setCompleting(false);
@@ -233,22 +268,27 @@ function CheckInContent() {
   return (
     <div className="min-h-screen bg-off-white font-sans">
       <PageHeaderBanner
-        title="QR Check-in & Gate Verification"
-        subtitle="আস্-সুন্নাহ ফাউন্ডেশন লাইভ গেট ভেরিফিকেশন ও ডিজিটাল ট্রেইনি হাজিরা ব্যবস্থাপনা"
+        title={
+          isEn
+            ? "QR Check-in & Gate Verification"
+            : isAr
+              ? "تسجيل الحضور والتحقق من البوابة"
+              : "কিউআর চেক-ইন ও গেট ভেরিফিকেশন"
+        }
+        subtitle={
+          isEn
+            ? "As-Sunnah Foundation live gate verification and digital trainee attendance management"
+            : isAr
+              ? "التحقق المباشر عند البوابة وإدارة الحضور الرقمي لمؤسسة السنة"
+              : "আস্-সুন্নাহ ফাউন্ডেশন লাইভ গেট ভেরিফিকেশন ও ডিজিটাল ট্রেইনি হাজিরা ব্যবস্থাপনা"
+        }
         imageSrc="/assets/images/hero-auditorium.jpg"
-        imageAlt="QR Check-in & Gate Verification"
-        actions={
-          isOnline ? (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-200 shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-              Gate Online (Synced)
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-amber-500" />
-              Offline Mode (Queued scans: 0)
-            </span>
-          )
+        imageAlt={
+          isEn
+            ? "QR Check-in & Gate Verification"
+            : isAr
+              ? "تسجيل الحضور والتحقق من البوابة"
+              : "কিউআর চেক-ইন ও গেট ভেরিফিকেশন"
         }
       />
 
@@ -265,15 +305,21 @@ function CheckInContent() {
             <div className="sm:col-span-2">
               <label
                 htmlFor="event-id-input"
-                className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1"
+                className="block text-xs font-semibold text-slate-700 mb-1"
               >
-                ইভেন্ট কোড
+                {isEn ? "Event ID" : isAr ? "رمز الفعالية" : "ইভেন্ট কোড"}
               </label>
               <div className="flex gap-2">
                 <input
                   id="event-id-input"
                   type="text"
-                  placeholder="Enter Event ID"
+                  placeholder={
+                    isEn
+                      ? "Enter Event ID"
+                      : isAr
+                        ? "أدخل رمز الفعالية"
+                        : "ইভেন্ট আইডি লিখুন"
+                  }
                   value={eventId}
                   onChange={(e) => setEventId(e.target.value)}
                   className="flex-1 border border-slate-300 rounded-lg px-3.5 py-2 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition"
@@ -283,16 +329,16 @@ function CheckInContent() {
                   onClick={() => fetchStats(eventId)}
                   className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold transition shadow-2xs cursor-pointer"
                 >
-                  Load Stats
+                  {isEn ? "Load Stats" : isAr ? "عرض الإحصائيات" : "তথ্য দেখুন"}
                 </button>
               </div>
             </div>
             <div>
               <label
                 htmlFor="gate-id-select"
-                className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1"
+                className="block text-xs font-semibold text-slate-700 mb-1"
               >
-                প্রবেশদ্বার
+                {isEn ? "Entrance Gate" : isAr ? "البوابة" : "প্রবেশদ্বার"}
               </label>
               <select
                 id="gate-id-select"
@@ -300,9 +346,27 @@ function CheckInContent() {
                 onChange={(e) => setGateId(e.target.value)}
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition"
               >
-                <option value="Gate 1">Gate 1 (Main Entrance)</option>
-                <option value="Gate 2">Gate 2 (East Wing)</option>
-                <option value="VIP Gate">VIP & Guests Gate</option>
+                <option value="Gate 1">
+                  {isEn
+                    ? "Gate 1 (Main Entrance)"
+                    : isAr
+                      ? "البوابة 1 (المدخل الرئيسي)"
+                      : "গেট ১ (প্রধান ফটক)"}
+                </option>
+                <option value="Gate 2">
+                  {isEn
+                    ? "Gate 2 (East Wing)"
+                    : isAr
+                      ? "البوابة 2 (الجناح الشرقي)"
+                      : "গেট ২ (পূর্ব পাশ)"}
+                </option>
+                <option value="VIP Gate">
+                  {isEn
+                    ? "VIP & Guests Gate"
+                    : isAr
+                      ? "بوابة كبار الشخصيات والضيوف"
+                      : "ভিআইপি ও অতিথি গেট"}
+                </option>
               </select>
             </div>
           </div>
@@ -310,58 +374,58 @@ function CheckInContent() {
           {stats && (
             <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                <div className="text-[10px] text-slate-500 uppercase font-semibold">
-                  Seats
+                <div className="text-[10px] text-slate-500 font-semibold">
+                  {isEn ? "Seats" : isAr ? "المقاعد" : "মোট আসন"}
                 </div>
                 <div
                   className="text-xl font-extrabold text-slate-900 mt-0.5"
                   data-testid="stat-seats"
                 >
-                  {stats.totalSeats}
+                  {fmtNum(stats.totalSeats)}
                 </div>
               </div>
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                <div className="text-[10px] text-slate-500 uppercase font-semibold">
-                  Invited
+                <div className="text-[10px] text-slate-500 font-semibold">
+                  {isEn ? "Invited" : isAr ? "المدعوون" : "আমন্ত্রিত"}
                 </div>
                 <div
                   className="text-xl font-extrabold text-sky-600 mt-0.5"
                   data-testid="stat-invited"
                 >
-                  {stats.totalInvited}
+                  {fmtNum(stats.totalInvited)}
                 </div>
               </div>
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                <div className="text-[10px] text-slate-500 uppercase font-semibold">
-                  Checked In
+                <div className="text-[10px] text-slate-500 font-semibold">
+                  {isEn ? "Checked In" : isAr ? "تم التسجيل" : "উপস্থিত"}
                 </div>
                 <div
                   className="text-xl font-extrabold text-emerald-600 mt-0.5"
                   data-testid="stat-checked-in"
                 >
-                  {stats.checkedIn}
+                  {fmtNum(stats.checkedIn)}
                 </div>
               </div>
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                <div className="text-[10px] text-slate-500 uppercase font-semibold">
-                  Remaining
+                <div className="text-[10px] text-slate-500 font-semibold">
+                  {isEn ? "Remaining" : isAr ? "المتبقي" : "বাকি আসন"}
                 </div>
                 <div
                   className="text-xl font-extrabold text-amber-600 mt-0.5"
                   data-testid="stat-remaining"
                 >
-                  {stats.remaining}
+                  {fmtNum(stats.remaining)}
                 </div>
               </div>
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 col-span-2 sm:col-span-1">
-                <div className="text-[10px] text-slate-500 uppercase font-semibold">
-                  Occupancy
+                <div className="text-[10px] text-slate-500 font-semibold">
+                  {isEn ? "Occupancy" : isAr ? "نسبة الإشغال" : "উপস্থিতির হার"}
                 </div>
                 <div
                   className="text-xl font-extrabold text-purple-600 mt-0.5"
                   data-testid="stat-occupancy"
                 >
-                  {stats.occupancyPercentage}%
+                  {fmtNum(stats.occupancyPercentage)}%
                 </div>
               </div>
             </div>
@@ -394,10 +458,22 @@ function CheckInContent() {
               {/* Status Headline */}
               <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
                 {feedback.type === "success"
-                  ? "প্রবেশ নিশ্চিত হয়েছে • Valid Check-in"
+                  ? isEn
+                    ? "Valid Check-in"
+                    : isAr
+                      ? "تم تأكيد الحضور"
+                      : "প্রবেশ নিশ্চিত হয়েছে"
                   : feedback.type === "duplicate"
-                    ? "পুনরায় স্ক্যান সতর্কতা • Duplicate Pass"
-                    : "প্রবেশ অনুমোদিত নয় • Scan Rejected"}
+                    ? isEn
+                      ? "Duplicate Pass Warning"
+                      : isAr
+                        ? "تنبيه مسح مكرر"
+                        : "পুনরায় স্ক্যান সতর্কতা"
+                    : isEn
+                      ? "Scan Rejected"
+                      : isAr
+                        ? "تم رفض الدخول"
+                        : "প্রবেশ অনুমোদিত নয়"}
               </h2>
 
               {/* Exact feedback message preserved for Playwright assertion */}
@@ -409,13 +485,19 @@ function CheckInContent() {
               {feedback.detail && (
                 <div className="mt-2 text-xs sm:text-sm font-mono bg-black/25 text-white/95 px-4 py-2 rounded-xl backdrop-blur-xs border border-white/20 flex flex-wrap items-center justify-center gap-3">
                   <span>
-                    Profile ID:{" "}
+                    {isEn ? "Profile ID:" : isAr ? "رقم الملف:" : "প্রোফাইল আইডি:"}{" "}
                     {feedback.detail.profileId || feedback.detail.profile?.id}
                   </span>
-                  <span>•</span>
-                  <span>Gate: {feedback.detail.gateId}</span>
-                  <span>•</span>
-                  <span>Status: {feedback.detail.status}</span>
+                  <span>|</span>
+                  <span>
+                    {isEn ? "Gate:" : isAr ? "البوابة:" : "গেট:"}{" "}
+                    {feedback.detail.gateId}
+                  </span>
+                  <span>|</span>
+                  <span>
+                    {isEn ? "Status:" : isAr ? "الحالة:" : "অবস্থা:"}{" "}
+                    {feedback.detail.status}
+                  </span>
                 </div>
               )}
             </div>
@@ -430,7 +512,11 @@ function CheckInContent() {
           />
           <div className="relative z-10 flex items-center gap-2 border-b border-slate-100 pb-3">
             <h2 className="text-base font-bold text-slate-900">
-              Manual or QR Pass Intake
+              {isEn
+                ? "Manual or QR Pass Intake"
+                : isAr
+                  ? "تسجيل الحضور عبر QR أو يدوياً"
+                  : "কিউআর পাস অথবা ম্যানুয়াল এন্ট্রি"}
             </h2>
           </div>
 
@@ -438,15 +524,25 @@ function CheckInContent() {
             <div>
               <label
                 htmlFor="qr-token-input"
-                className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1"
+                className="block text-xs font-semibold text-slate-700 mb-1"
               >
-                QR Token / Digital Pass String
+                {isEn
+                  ? "QR Token / Digital Pass String"
+                  : isAr
+                    ? "رمز QR أو رقم التصريح الرقمي"
+                    : "কিউআর টোকেন / ডিজিটাল পাস কোড"}
               </label>
               <input
                 id="qr-token-input"
                 name="qrToken"
                 type="text"
-                placeholder="Scan or paste QR pass token"
+                placeholder={
+                  isEn
+                    ? "Scan or paste QR pass token"
+                    : isAr
+                      ? "امسح أو الصق رمز مرور QR"
+                      : "কিউআর পাস টোকেন স্ক্যান করুন বা লিখুন"
+                }
                 value={qrToken}
                 onChange={(e) => setQrToken(e.target.value)}
                 className="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm font-mono text-slate-900 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition shadow-2xs"
@@ -455,8 +551,12 @@ function CheckInContent() {
 
             <div className="relative flex py-1 items-center">
               <div className="flex-grow border-t border-slate-200"></div>
-              <span className="flex-shrink mx-4 text-xs font-bold text-slate-600 uppercase">
-                OR By Mobile
+              <span className="flex-shrink mx-4 text-xs font-bold text-slate-600">
+                {isEn
+                  ? "OR By Mobile"
+                  : isAr
+                    ? "أو برقم الجوال"
+                    : "অথবা মোবাইল নম্বর দিয়ে"}
               </span>
               <div className="flex-grow border-t border-slate-200"></div>
             </div>
@@ -464,15 +564,19 @@ function CheckInContent() {
             <div>
               <label
                 htmlFor="mobile-input"
-                className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1"
+                className="block text-xs font-semibold text-slate-700 mb-1"
               >
-                Applicant Mobile (+880...)
+                {isEn
+                  ? "Applicant Mobile (+880...)"
+                  : isAr
+                    ? "رقم جوال المتقدم (+880...)"
+                    : "আবেদনকারীর মোবাইল নম্বর (+৮৮০...)"}
               </label>
               <input
                 id="mobile-input"
                 name="mobile"
                 type="text"
-                placeholder="e.g. 01700000000"
+                placeholder={isEn ? "e.g. 01700000000" : "যেমন: 01700000000"}
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
                 className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition"
@@ -491,7 +595,11 @@ function CheckInContent() {
                 htmlFor="walkInCheckbox"
                 className="text-xs text-slate-600 font-medium cursor-pointer"
               >
-                Mark as Walk-in Attendee
+                {isEn
+                  ? "Mark as Walk-in Attendee"
+                  : isAr
+                    ? "تسجيل كحاضر بدون دعوة مسبقة"
+                    : "সরাসরি উপস্থিত (ওয়াক-ইন) হিসেবে চিহ্নিত করুন"}
               </label>
             </div>
 
@@ -501,7 +609,17 @@ function CheckInContent() {
               data-testid="submit-checkin-btn"
               className="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold py-3 px-4 rounded-xl transition text-xs shadow-xs cursor-pointer"
             >
-              {loading ? "Verifying Pass..." : "Verify & Confirm Check-in"}
+              {loading
+                ? isEn
+                  ? "Verifying Pass..."
+                  : isAr
+                    ? "جارٍ التحقق..."
+                    : "যাচাই করা হচ্ছে..."
+                : isEn
+                  ? "Verify & Confirm Check-in"
+                  : isAr
+                    ? "تحقق وأكّد الحضور"
+                    : "যাচাই করে চেক-ইন নিশ্চিত করুন"}
             </button>
           </form>
         </div>
@@ -514,12 +632,19 @@ function CheckInContent() {
           />
           <div className="relative z-10 flex items-center gap-2 border-b border-slate-100 pb-3">
             <h2 className="text-base font-bold text-slate-900">
-              Event Completion
+              {isEn
+                ? "Event Completion"
+                : isAr
+                  ? "إنهاء الفعالية"
+                  : "ইভেন্ট সমাপ্তি"}
             </h2>
           </div>
           <p className="text-xs text-slate-500">
-            Conclude the event, compute total verified attendance, and archive
-            final session status.
+            {isEn
+              ? "Conclude the event, compute total verified attendance, and archive final session status."
+              : isAr
+                ? "إنهاء الفعالية واحتساب إجمالي الحضور المؤكد وأرشفة الحالة النهائية."
+                : "অনুষ্ঠানটি সমাপ্ত ঘোষণা করুন, মোট যাচাইকৃত উপস্থিতি হিসাব করুন এবং চূড়ান্ত অবস্থা সংরক্ষণ করুন।"}
           </p>
 
           {completedStatus && (
@@ -530,7 +655,13 @@ function CheckInContent() {
 
           <div className="space-y-3">
             <textarea
-              placeholder="Post-event summary / operational report notes..."
+              placeholder={
+                isEn
+                  ? "Post-event summary / operational report notes..."
+                  : isAr
+                    ? "ملخص الفعالية أو ملاحظات التقرير..."
+                    : "অনুষ্ঠান-পরবর্তী সারসংক্ষেপ বা পরিচালনার নোট লিখুন..."
+              }
               value={reportNote}
               onChange={(e) => setReportNote(e.target.value)}
               className="w-full border border-slate-300 rounded-xl p-3 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition"
@@ -544,8 +675,16 @@ function CheckInContent() {
               className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white rounded-xl text-xs font-semibold transition shadow-xs cursor-pointer"
             >
               {completing
-                ? "Completing Event..."
-                : "Conclude & Mark Event COMPLETED"}
+                ? isEn
+                  ? "Completing Event..."
+                  : isAr
+                    ? "جارٍ الإتمام..."
+                    : "সম্পন্ন করা হচ্ছে..."
+                : isEn
+                  ? "Conclude & Mark Event COMPLETED"
+                  : isAr
+                    ? "إنهاء وتأكيد اكتمال الفعالية"
+                    : "ইভেন্ট সমাপ্ত হিসেবে সংরক্ষণ করুন"}
             </button>
           </div>
         </div>

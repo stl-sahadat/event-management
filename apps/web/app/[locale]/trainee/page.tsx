@@ -130,20 +130,60 @@ export default function TraineeDashboardPage() {
   useEffect(() => {
     const raf = requestAnimationFrame(() => setEntered(true));
 
+    const normalizeDashboard = (raw: Partial<DashboardData> & { pointsSummary?: { total?: number }; profile?: Partial<DashboardData["profile"]> & { total_points?: number } }): DashboardData => ({
+      ...initialData,
+      ...raw,
+      profile: { ...initialData.profile, ...(raw.profile || {}) },
+      monthlyReportStatus: {
+        ...initialData.monthlyReportStatus,
+        ...(raw.monthlyReportStatus || {}),
+      },
+      gamification: {
+        totalPoints:
+          raw.gamification?.totalPoints ??
+          raw.pointsSummary?.total ??
+          raw.profile?.totalPoints ??
+          raw.profile?.total_points ??
+          0,
+        badges: Array.isArray(raw.gamification?.badges)
+          ? raw.gamification.badges
+          : [],
+        pointsHistory: Array.isArray(raw.gamification?.pointsHistory)
+          ? raw.gamification.pointsHistory
+          : [],
+      },
+      newResources: Array.isArray(raw.newResources) ? raw.newResources : [],
+      trainings: Array.isArray(raw.trainings) ? raw.trainings : [],
+    });
+
     // 1. First load from IndexedDB cache for instant offline render on 3G
     getCachedDashboardData<DashboardData>().then((cached) => {
-      if (cached) {
-        setData(cached);
+      if (cached && cached.profile) {
+        setData(normalizeDashboard(cached));
       }
     });
 
-    // 2. Refresh from live backend
-    traineeFetch("/api/trainee/dashboard")
+    // 2. Refresh from live backend (bypass browser/SW cache)
+    traineeFetch("/api/trainee/dashboard", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((live) => {
         if (live && live.profile) {
-          setData(live);
-          cacheDashboardData(live);
+          const normalized = normalizeDashboard(live);
+          setData(normalized);
+          cacheDashboardData(normalized);
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("trainee-dashboard-points", {
+                detail: {
+                  points: normalized.gamification.totalPoints,
+                  unread:
+                    typeof live.unreadNotificationsCount === "number"
+                      ? live.unreadNotificationsCount
+                      : undefined,
+                },
+              }),
+            );
+          }
         }
       })
       .catch(() => {});
@@ -322,7 +362,7 @@ export default function TraineeDashboardPage() {
           >
             <span className="text-[11px] sm:text-xs text-[#B7D7C7] block">মাসিক মাঠকর্ম</span>
             <span className="text-sm font-bold text-[#FEF08A] block mt-1">
-              {data.monthlyReportStatus.isSubmitted
+              {data.monthlyReportStatus?.isSubmitted
                 ? "জমা সম্পন্ন"
                 : "জমা বাকি আছে"}
             </span>
@@ -400,11 +440,13 @@ export default function TraineeDashboardPage() {
                     <div className="sm:col-span-2">
                       <span className="text-[#3F564C]">প্রশিক্ষক: </span>
                       <strong className="font-semibold">
-                        {data.nextClass.trainer.name}
+                        {data.nextClass.trainer?.name || "আস্-সুন্নাহ প্রশিক্ষক"}
                       </strong>{" "}
-                      <span className="text-[#3F564C]">
-                        ({data.nextClass.trainer.bio})
-                      </span>
+                      {data.nextClass.trainer?.bio && (
+                        <span className="text-[#3F564C]">
+                          ({data.nextClass.trainer.bio})
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -679,27 +721,27 @@ export default function TraineeDashboardPage() {
                   />
                 </svg>
               </div>
-              {getStatusBadge(data.monthlyReportStatus.status)}
+              {getStatusBadge(data.monthlyReportStatus?.status || "PENDING")}
             </div>
 
             <h2 className="font-bold text-[#0F2920] text-base sm:text-lg mb-1">
               মাসিক মাঠকর্ম রিপোর্ট
             </h2>
             <p className="text-xs text-[#92400E] font-medium mb-3">
-              {data.monthlyReportStatus.currentMonth}
+              {data.monthlyReportStatus?.currentMonth || "ডিসেম্বর ২০২৬"}
             </p>
 
             <div className="bg-[#F5FAF7] border border-emerald-900/10 rounded-2xl p-4 text-xs text-[#3F564C] space-y-1.5 mb-4">
               <div>
                 শেষ সময়:{" "}
                 <strong className="text-[#0F2920]">
-                  {data.monthlyReportStatus.deadline}
+                  {data.monthlyReportStatus?.deadline || "২০২৬-১২-৩১"}
                 </strong>
               </div>
               <div>
                 অবশিষ্ট সময়:{" "}
                 <strong className="text-[#0F2920]">
-                  {toBengaliDigits(data.monthlyReportStatus.daysRemaining)} দিন
+                  {toBengaliDigits(data.monthlyReportStatus?.daysRemaining ?? 0)} দিন
                 </strong>{" "}
                 • প্রতি রিপোর্টে ৫০ পয়েন্ট
               </div>
@@ -710,7 +752,7 @@ export default function TraineeDashboardPage() {
               className="btn-glint-primary w-full bg-gradient-to-r from-[#008E48] to-[#006648] hover:from-[#007A3D] hover:to-[#005C2E] active:scale-[0.985] text-white px-4 py-3 rounded-xl font-semibold text-sm min-h-[48px] flex items-center justify-center gap-2 transition-all duration-200 shadow-[0_6px_18px_-4px_rgba(0,142,72,0.4)] focus-visible:ring-2 focus-visible:ring-[#008E48] focus-visible:outline-none"
             >
               <span>
-                {data.monthlyReportStatus.isSubmitted
+                {data.monthlyReportStatus?.isSubmitted
                   ? "রিপোর্ট বিস্তারিত দেখুন"
                   : "এখনই রিপোর্ট জমা দিন"}
               </span>
@@ -741,7 +783,7 @@ export default function TraineeDashboardPage() {
               </div>
             </div>
 
-            {data.gamification.badges.length > 0 ? (
+            {data.gamification?.badges && data.gamification.badges.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 mb-5">
                 {data.gamification.badges.map((badge) => (
                   <div

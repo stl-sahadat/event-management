@@ -78,7 +78,7 @@ export default function EventSubNav({ locale }: EventSubNavProps) {
   }));
 
   return (
-    <div className="bg-white border-b border-slate-200/45 shadow-[0_2px_12px_rgba(0,122,61,0.04)]">
+    <div className="hidden md:block bg-white border-b border-slate-200/45 shadow-[0_2px_12px_rgba(0,122,61,0.04)]">
       <div className="container-site py-3">
         <nav aria-label={isEn ? "Event Navigation" : "ইভেন্ট সাব-মেনু"}>
           <FilterSelector

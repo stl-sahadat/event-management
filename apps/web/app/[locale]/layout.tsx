@@ -28,7 +28,7 @@ const hindSiliguri = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
   variable: "--font-hind-siliguri",
   display: "swap",
-  preload: true,
+  preload: false,
 });
 
 const notoSansBengali = Noto_Sans_Bengali({
@@ -182,13 +182,6 @@ export default async function LocaleLayout({
         <link
           rel="preload"
           href="/fonts/Bornomala-Regular.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/Bornomala-Bold.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/Card";
-import { FilterSelector } from "@/components/ui/FilterSelector";
 import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Stagger } from "@/components/motion/Stagger";
@@ -34,7 +33,6 @@ export default function NoticeListClient({
   locale,
   initialNotices,
   initialTotalPages = 1,
-  initialCategory = "ALL",
 }: NoticeListClientProps) {
   const t = useTranslations("Notice");
   const isEn = locale === "en";
@@ -43,7 +41,6 @@ export default function NoticeListClient({
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(initialTotalPages);
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const isInitialLoadRef = useRef(Boolean(initialNotices));
 
   useEffect(() => {
@@ -104,42 +101,11 @@ export default function NoticeListClient({
     }
   };
 
-  // Derive category if mentioned in title or content for rich filtering
-  const categories = [
-    { id: "ALL", label: t("categoryAll") },
-    { id: "URGENT", label: t("categoryUrgent") },
-    { id: "EXAM", label: t("categoryExam") },
-    { id: "GENERAL", label: t("categoryGeneral") },
-  ];
-
-  const filteredNotices = useMemo(() => {
-    if (selectedCategory === "ALL") return notices;
-    if (selectedCategory === "URGENT") return notices.filter((n) => n.isPinned);
-    if (selectedCategory === "EXAM") {
-      return notices.filter(
-        (n) =>
-          n.title.includes("পরীক্ষা") ||
-          n.title.includes("ক্লাস") ||
-          n.content.includes("পরীক্ষা") ||
-          /exam|class/i.test(n.title) ||
-          /exam|class/i.test(n.content),
-      );
-    }
-    return notices.filter((n) => !n.isPinned);
-  }, [notices, selectedCategory]);
-
-  const pinnedNotices = useMemo(
-    () => filteredNotices.filter((n) => n.isPinned),
-    [filteredNotices],
-  );
-
-  const regularNotices = useMemo(
-    () =>
-      selectedCategory === "URGENT"
-        ? filteredNotices
-        : filteredNotices.filter((n) => !n.isPinned),
-    [filteredNotices, selectedCategory],
-  );
+  const sortedNotices = useMemo(() => {
+    const pinned = notices.filter((n) => n.isPinned);
+    const regular = notices.filter((n) => !n.isPinned);
+    return [...pinned, ...regular];
+  }, [notices]);
 
   const formatDateBn = (dateStr: string) => {
     try {
@@ -186,8 +152,8 @@ export default function NoticeListClient({
 
       <div className="container-site pb-16">
 
-        {/* Search & Filter Bar */}
-        <div className="bg-white rounded-3xl border border-slate-200/45 p-5 shadow-[0_0_26px_rgba(0,122,61,0.085)] mb-8 space-y-4">
+        {/* Search Bar Only (All notices are important, no category filter clutter) */}
+        <div className="bg-white rounded-3xl border border-slate-200/45 p-5 shadow-[0_0_26px_rgba(0,122,61,0.085)] mb-8">
           <form
             onSubmit={handleSearchSubmit}
             className="flex flex-col sm:flex-row items-center gap-3"
@@ -218,23 +184,6 @@ export default function NoticeListClient({
               <span>{t("search")}</span>
             </button>
           </form>
-
-          {/* Category Filter (Inline Pills on Desktop, Compact Popup Dropdown on Mobile) */}
-          <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
-            <span className="hidden md:inline text-xs font-bold text-slate-500 shrink-0">
-              {t("filterCategory")}:
-            </span>
-            <FilterSelector
-              options={categories}
-              value={selectedCategory}
-              onChange={(catId) => {
-                setSelectedCategory(catId);
-                setPage(1);
-              }}
-              prefixLabel={t("filterCategory")}
-              ariaLabel={t("filterCategory")}
-            />
-          </div>
         </div>
 
         {/* Content Area */}
@@ -254,7 +203,7 @@ export default function NoticeListClient({
               </div>
             ))}
           </div>
-        ) : filteredNotices.length === 0 ? (
+        ) : sortedNotices.length === 0 ? (
           <Card
             variant="outline"
             className="p-12 text-center max-w-lg mx-auto bg-surface-elevated"
@@ -269,131 +218,76 @@ export default function NoticeListClient({
             </p>
           </Card>
         ) : (
-          <div className="space-y-8">
-            {/* Pinned / Urgent Notices Section */}
-            {pinnedNotices.length > 0 && selectedCategory !== "URGENT" && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#006648] bg-[#EEF8F2] px-3.5 py-1.5 rounded-full border border-[#008E48]/20 w-fit">
-                  <span>{t("pinnedNotices")}</span>
-                </div>
-                <div className="grid grid-cols-1 gap-4">
-                  {pinnedNotices.map((notice) => (
-                    <Card
-                      key={notice.id}
-                      variant="elevated"
-                      className="relative overflow-hidden p-6 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 group"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                        <div className="flex items-center gap-2.5">
-                          <span className="px-3 py-1 text-xs font-bold bg-[#EEF8F2] text-[#006648] rounded-full border border-[#008E48]/20">
-                            {t("pinned")}
-                          </span>
-                          <span className="text-xs text-slate-500 font-medium">
-                            {t("publishedOn")} {formatDateBn(notice.createdAt)}
-                          </span>
-                        </div>
-                        {notice.eventId && (
-                          <Link
-                            href={`${locale === "bn" ? "" : `/${locale}`}/events/${notice.eventId}`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#E8F6EE] hover:bg-[#D1F0E0] text-[#006648] border border-[#008E48]/25 text-xs font-bold transition-colors"
-                          >
-                            <span>{t("eventLink")}</span>
-                            <span>→</span>
-                          </Link>
-                        )}
-                      </div>
-
-                      <h2 className="text-lg sm:text-xl font-bold font-serif text-[#0F2920] mb-2">
-                        <Link href={`${locale === "bn" ? "" : `/${locale}`}/notice/${notice.id}`}>
-                          {notice.title}
-                        </Link>
-                      </h2>
-
-                      <div
-                        className="text-foreground-muted text-xs sm:text-sm line-clamp-2 mb-4 leading-relaxed"
-                        dangerouslySetInnerHTML={{ __html: notice.content }}
-                      />
-
-                      <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                        <span className="text-foreground-subtle font-mono">
-                          {isEn ? "ID:" : "আইডি:"} #{notice.id.slice(0, 8)}
-                        </span>
-                        <Link
-                          href={`${locale === "bn" ? "" : `/${locale}`}/notice/${notice.id}`}
-                          className="btn-sweep-emerald !w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs font-bold min-h-[44px] gap-1.5"
+          <Stagger delayStep={30} className="space-y-4">
+            {sortedNotices.map((notice) => (
+              <Card
+                key={notice.id}
+                variant="elevated"
+                className={`relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-white border shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 group flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                  notice.isPinned
+                    ? "border-[#008E48]/30"
+                    : "border-slate-200/45"
+                }`}
+              >
+                <div className="flex-1 space-y-2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    {notice.isPinned && (
+                      <span className="inline-flex items-center gap-1 font-bold text-[#006648]">
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          className="w-3.5 h-3.5 text-[#008E48]"
                         >
-                          <span>{t("readMore")}</span>
-                          <span>→</span>
-                        </Link>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Regular Date + Title List */}
-            <div className="space-y-3">
-              {pinnedNotices.length > 0 && selectedCategory !== "URGENT" && (
-                <div className="flex items-center gap-2 text-xs font-bold text-foreground-muted px-1">
-                  <span>{t("latestNotices")}</span>
-                </div>
-              )}
-
-              <Stagger delayStep={50} className="space-y-3">
-                {regularNotices.map((notice) => (
-                  <Card
-                    key={notice.id}
-                    variant="elevated"
-                    className="relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 group flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="flex-1 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="text-slate-500 font-medium">
-                          {formatDateBn(notice.createdAt)}
-                        </span>
-                        {notice.isPinned && (
-                          <span className="text-xs font-semibold text-[#006648]">
-                            • {t("pinned")}
-                          </span>
-                        )}
-                        {notice.eventId && (
-                          <Link
-                            href={`${locale === "bn" ? "" : `/${locale}`}/events/${notice.eventId}`}
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#E8F6EE] hover:bg-[#D1F0E0] text-[#006648] border border-[#008E48]/25 text-xs font-bold transition-colors"
-                          >
-                            <span>{t("eventLink")}</span>
-                            <span>→</span>
-                          </Link>
-                        )}
-                      </div>
-
-                      <h2 className="text-base sm:text-lg font-bold font-serif text-[#0F2920] leading-snug">
-                        <Link href={`${locale === "bn" ? "" : `/${locale}`}/notice/${notice.id}`}>
-                          {notice.title}
-                        </Link>
-                      </h2>
-
-                      <div
-                        className="text-foreground-muted text-xs line-clamp-1 leading-relaxed"
-                        dangerouslySetInnerHTML={{ __html: notice.content }}
-                      />
-                    </div>
-
-                    <div className="sm:shrink-0 flex items-center justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                          <path d="M9.653 2.587a1 1 0 0 1 1.414 0l6.346 6.346a1 1 0 0 1-1.414 1.414l-.707-.707-3.536 3.536v3.172a1 1 0 0 1-1.707.707l-2.475-2.475-3.182 3.182a.75.75 0 1 1-1.06-1.06l3.181-3.182-2.475-2.475a1 1 0 0 1 .707-1.707h3.172l3.536-3.536-.707-.707a1 1 0 0 1 0-1.414Z" />
+                        </svg>
+                        <span>{t("pinned")}</span>
+                      </span>
+                    )}
+                    <span className="text-slate-500 font-medium">
+                      {formatDateBn(notice.createdAt)}
+                    </span>
+                    {notice.eventId && (
                       <Link
-                        href={`${locale === "bn" ? "" : `/${locale}`}/notice/${notice.id}`}
-                        className="btn-sweep-emerald !w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs font-bold min-h-[44px] gap-1.5"
+                        href={`${locale === "bn" ? "" : `/${locale}`}/events/${notice.eventId}`}
+                        className="inline-flex items-center gap-1 text-[#006648] hover:text-[#008E48] hover:underline underline-offset-4 font-bold transition-colors"
                       >
-                        <span>{t("readMore")}</span>
-                        <span>→</span>
+                        <span>{t("eventLink")}</span>
+                        <span aria-hidden="true">→</span>
                       </Link>
-                    </div>
-                  </Card>
-                ))}
-              </Stagger>
-            </div>
-          </div>
+                    )}
+                  </div>
+
+                  <h2 className="text-base sm:text-xl font-bold font-serif text-[#0F2920] leading-snug">
+                    <Link
+                      href={`${locale === "bn" ? "" : `/${locale}`}/notice/${notice.id}`}
+                      className="hover:text-[#006648] transition-colors"
+                    >
+                      {notice.title}
+                    </Link>
+                  </h2>
+
+                  <div
+                    className="text-foreground-muted text-xs sm:text-sm line-clamp-2 leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: notice.content }}
+                  />
+                </div>
+
+                <div className="sm:shrink-0 flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                  <span className="sm:hidden text-[11px] text-foreground-subtle font-mono">
+                    #{notice.id.slice(0, 8)}
+                  </span>
+                  <Link
+                    href={`${locale === "bn" ? "" : `/${locale}`}/notice/${notice.id}`}
+                    className="btn-sweep-emerald !w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs font-bold min-h-[44px] gap-1.5"
+                  >
+                    <span>{t("readMore")}</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </Card>
+            ))}
+          </Stagger>
         )}
 
         {/* Pagination */}

@@ -129,7 +129,13 @@ export function FilterSelector({
   };
 
   const desktopVisibility =
-    mobileBreakpoint === "lg" ? "hidden lg:flex" : "hidden md:flex";
+    variant === "subnav"
+      ? mobileBreakpoint === "lg"
+        ? "hidden lg:inline-flex"
+        : "hidden md:inline-flex"
+      : mobileBreakpoint === "lg"
+        ? "hidden lg:flex"
+        : "hidden md:flex";
   const mobileVisibility =
     mobileBreakpoint === "lg" ? "lg:hidden" : "md:hidden";
 
@@ -157,7 +163,7 @@ export function FilterSelector({
   const itemShapeClass = variant === "subnav" ? "rounded-xl" : "rounded-full";
   const desktopWrapperClass =
     variant === "subnav"
-      ? `${desktopVisibility} inline-flex items-center gap-1.5 flex-wrap p-1.5 rounded-2xl bg-[#F4F8F6] border border-slate-200/55 shadow-[0_2px_12px_rgba(0,122,61,0.04)] ${desktopClassName}`
+      ? `${desktopVisibility} items-center gap-1.5 flex-wrap p-1.5 rounded-2xl bg-[#F4F8F6] border border-slate-200/55 shadow-[0_2px_12px_rgba(0,122,61,0.04)] ${desktopClassName}`
       : `${desktopVisibility} items-center gap-2 flex-wrap ${desktopClassName}`;
 
   return (

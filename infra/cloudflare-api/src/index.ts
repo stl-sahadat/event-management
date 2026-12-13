@@ -348,39 +348,102 @@ const worker = {
           env.DB.prepare("SELECT payload FROM resources LIMIT 4").all<{ payload: string }>(),
         ]);
         const evs = parseRows<Record<string, unknown>>(evRows);
-        const resourcesList = parseRows<Record<string, unknown>>(resRows);
+        const resourcesList = parseRows<Record<string, unknown>>(resRows).map((r) => ({
+          id: String(r.id || "res-1"),
+          title: String(r.title || "খুতবা ও প্রশিক্ষণ সহায়িকা"),
+          type: String(r.type || "KHUTBA_PDF"),
+          topic: String(r.topic || "জুমার খুতবা ও দাওয়াহ"),
+          publishDate: String(r.publishDate || r.createdAt || new Date().toISOString()),
+          fileUrl: String(r.fileUrl || "#"),
+          fileSize: Number(r.fileSize || 1024),
+        }));
         return noStoreJson({
           profile: {
             id: "demo-trainee-imam",
-            name: "মাওলানা আব্দুর রহমান (ডেমো ইমাম)",
+            name: "মাওলানা আব্দুর রহমান",
             mobile: "+880170000029",
+            district: "ঢাকা",
+            category: "IMAM",
             imam_role: "খতীব ও ইমাম",
             is_verified_imam: true,
+            totalPoints: 180,
             total_points: 180,
           },
-          unreadNotifications: 1,
+          greeting: "আসসালামু আলাইকুম, মাওলানা আব্দুর রহমান! আস্-সুন্নাহ ট্রেইনি পোর্টালে স্বাগতম",
+          unreadNotificationsCount: 1,
           nextClass: evs[0]
             ? {
                 id: String(evs[0].id || "cls-demo-1"),
-                title: String(evs[0].title || "ইমাম প্রশিক্ষণ সেশন"),
-                scheduledAt: String(evs[0].scheduleStart || new Date().toISOString()),
-                platform: "ZOOM",
+                title: String(evs[0].title || "ইমাম ও খতীব প্রশিক্ষণ সেশন"),
+                trainingTitle: String(evs[0].title || "জাতীয় ইমাম ও খতীব প্রশিক্ষণ কর্মশালা"),
+                scheduleStart: String(evs[0].scheduleStart || new Date().toISOString()),
+                scheduleEnd: String(evs[0].scheduleEnd || new Date().toISOString()),
+                type: "OFFLINE",
+                venue: String(evs[0].venue || "আস-সুন্নাহ অডিটোরিয়াম, ঢাকা"),
                 joinUrl: "/trainee/classes",
+                trainer: {
+                  id: "trainer-1",
+                  name: "শায়খ আহমাদুল্লাহ",
+                  bio: "চেয়ারম্যান, আস্-সুন্নাহ ফাউন্ডেশন",
+                  photoUrl: "/images/events/sheikh-ahmadullah-dawah-training.jpg",
+                },
+                timeRemaining: "আসন্ন সেশন",
               }
             : null,
+          monthlyReportStatus: {
+            currentMonth: "ডিসেম্বর ২০২৬",
+            status: "PENDING",
+            deadline: "২০২৬-১২-৩১",
+            daysRemaining: 18,
+            pointsEarned: 50,
+            isSubmitted: false,
+          },
+          gamification: {
+            totalPoints: 180,
+            badges: [
+              {
+                id: "badge-1",
+                name: "সক্রিয় ইমাম",
+                icon: "◆",
+                description: "নিয়মিত প্রশিক্ষণ ও দাওয়াতি কার্যক্রমে অংশগ্রহণ",
+                earnedAt: "২০২৬",
+              },
+            ],
+            pointsHistory: [
+              {
+                id: "pt-1",
+                date: "২০২৬-১২-০৯",
+                title: "জাতীয় ইমাম কর্মশালায় অংশগ্রহণ",
+                points: "+১০০ পয়েন্ট",
+              },
+              {
+                id: "pt-2",
+                date: "২০২৬-১২-০১",
+                title: "মাসিক খুতবা ও দাওয়াহ রিপোর্ট",
+                points: "+৮০ পয়েন্ট",
+              },
+            ],
+          },
           trainings: evs.map((ev, idx) => ({
             id: String(ev.id),
             batchName: `ব্যাচ-${45 - idx}`,
             title: String(ev.title),
+            enrollmentDate: "২০২৬-১১-১৫",
             venue: String(ev.venue || "আস-সুন্নাহ অডিটোরিয়াম, ঢাকা"),
             schedule: String(ev.duration || "৩ দিন"),
             status: idx === 0 ? "চলমান" : "সম্পন্ন",
             progress: idx === 0 ? 65 : 100,
             completedModules: idx === 0 ? 4 : 6,
             totalModules: 6,
+            trainers: [
+              {
+                id: "trainer-1",
+                name: "শায়খ আহমাদুল্লাহ",
+                bio: "চেয়ারম্যান, আস্-সুন্নাহ ফাউন্ডেশন",
+              },
+            ],
           })),
           newResources: resourcesList,
-          pointsSummary: { total: 180, currentTier: "সক্রিয় ইমাম", pointsHistory: [] },
         });
       }
 
@@ -434,6 +497,10 @@ const worker = {
         request.method === "GET"
       ) {
         return noStoreJson({ items: [], certificates: [], history: [], notifications: [], devices: [] });
+      }
+
+      if (path === "/trainee/push/vapid-public-key" && request.method === "GET") {
+        return noStoreJson({ enabled: false, publicKey: null });
       }
 
       if (path === "/trainee/logout" && request.method === "POST") {

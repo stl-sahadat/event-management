@@ -74,13 +74,20 @@ export default function NoticeTickerSection({
       <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 flex flex-col md:flex-row items-stretch md:items-center gap-3 sm:gap-5">
         {/* Clean Unboxed Label */}
         <div className="flex items-center gap-2 shrink-0">
-          <span className="size-2 rounded-full bg-brand-600 shrink-0" />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            className="w-4 h-4 text-brand-700 shrink-0"
+          >
+            <path d="M18 3a1 1 0 0 0-1.447-.894L8.763 6H5a3 3 0 0 0 0 6h.28l1.771 5.316A1 1 0 0 0 8 18h1a1 1 0 0 0 1-1v-4.382l6.553 3.276A1 1 0 0 0 18 15V3Z" />
+          </svg>
           <span className="font-sans text-sm sm:text-base font-bold text-brand-900">
             {t("importantUpdates")}
           </span>
         </div>
 
-        {/* Seamless Ticker Ribbon (No Boxes, No Emojis) */}
+        {/* Seamless Ticker Ribbon (No Boxes on Desktop, Clean Rectangle Card on Mobile, Zero Dots) */}
         <div className="flex-1 overflow-hidden min-h-[40px] flex items-center">
           {items.length === 0 ? (
             <div className="w-full py-1.5 text-sm text-brand-800/80 font-sans">
@@ -91,23 +98,22 @@ export default function NoticeTickerSection({
           ) : (
             <Ticker
               speedSeconds={24}
-              className="py-1 [mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]"
+              className="py-1 md:[mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]"
               items={items.map((item) => (
                 <Link
                   key={item.id}
                   href={`${prefix}/notice/${item.id}`}
                   prefetch={false}
-                  className="inline-flex items-center gap-2.5 text-sm sm:text-[15px] text-brand-950 hover:text-brand-600 transition-colors py-1 px-2 group font-sans font-medium"
+                  className="inline-flex items-center gap-2 text-sm sm:text-[15px] text-brand-950 hover:text-brand-600 transition-colors py-1 px-1.5 group font-sans font-medium"
                 >
                   {formatDate(item.publishedAt) ? (
-                    <span className="text-muted text-xs sm:text-sm font-medium">
+                    <span className="text-muted text-xs sm:text-sm font-medium shrink-0">
                       ({formatDate(item.publishedAt)})
                     </span>
                   ) : null}
                   <span className="font-semibold group-hover:underline">
                     {item.title}
                   </span>
-                  <span className="text-brand-600/50 mx-3">•</span>
                 </Link>
               ))}
             />

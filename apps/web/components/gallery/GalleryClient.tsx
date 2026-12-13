@@ -631,32 +631,46 @@ export default function GalleryClient({
                       })()
                     )
                   ) : (
-                    /* VIDEO TAB: Direct Year Tabs (No outer bar box) + Clean 2-Column Video Cards */
+                    /* VIDEO TAB: Direct Borderless Swipeable Year Tabs (All devices) + Clean 2-Column Video Cards */
                     <div className="space-y-6">
-                      <div className="flex items-center justify-between md:justify-start pb-1">
-                        <FilterSelector
-                          variant="clean"
-                          size="lg"
-                          options={["ALL", "2026", "2025", "2024", "2023"].map(
-                            (yr) => ({
-                              id: yr,
-                              label:
-                                yr === "ALL"
-                                  ? isEn
-                                    ? "All"
-                                    : isAr
-                                      ? "الكل"
-                                      : "সবগুলো"
-                                  : fmtNum(yr),
-                            }),
-                          )}
-                          value={selectedYear}
-                          onChange={handleYearSelect}
-                          isRtl={isAr}
-                          ariaLabel={
-                            isEn ? "Filter videos by year" : isAr ? "تصفية حسب السنة" : "সাল অনুযায়ী ভিডিও ফিল্টার"
-                          }
-                        />
+                      <div
+                        role="tablist"
+                        aria-label={
+                          isEn
+                            ? "Filter videos by year"
+                            : isAr
+                              ? "تصفية حسب السنة"
+                              : "সাল অনুযায়ী ভিডিও ফিল্টার"
+                        }
+                        className="flex items-center gap-2 sm:gap-3 overflow-x-auto flex-nowrap py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x"
+                      >
+                        {["ALL", "2026", "2025", "2024", "2023"].map((yr) => {
+                          const isActive = selectedYear === yr;
+                          const label =
+                            yr === "ALL"
+                              ? isEn
+                                ? "All"
+                                : isAr
+                                  ? "الكل"
+                                  : "সবগুলো"
+                              : fmtNum(yr);
+                          return (
+                            <button
+                              key={yr}
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              onClick={() => handleYearSelect(yr)}
+                              className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[15px] sm:text-[17px] font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008E48] ${
+                                isActive
+                                  ? "bg-[#E2F5EB] text-[#006648] border-b-2 border-[#008E48]"
+                                  : "bg-transparent text-[#0F2920]/70 hover:text-[#006648] hover:bg-white/80"
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
                       </div>
 
                       {videoClips.length === 0 ? (

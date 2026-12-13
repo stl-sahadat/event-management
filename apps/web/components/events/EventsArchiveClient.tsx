@@ -104,9 +104,9 @@ export default function EventsArchiveClient({
       </div>
 
       {/* Search and Filters Bar */}
-      <div className="bg-white rounded-3xl border border-slate-200/45 p-5 shadow-[0_0_26px_rgba(0,122,61,0.085)] flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl border border-slate-200/45 p-5 shadow-[0_0_26px_rgba(0,122,61,0.085)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 sm:gap-4">
         {/* Search Input */}
-        <div className="relative w-full sm:max-w-xs">
+        <div className="relative w-full sm:flex-1 sm:max-w-xs">
           <input
             type="text"
             placeholder={t("searchArchive")}
@@ -126,12 +126,14 @@ export default function EventsArchiveClient({
         </div>
 
         {/* Category Filter */}
-        <FilterSelector
-          options={filterTypes}
-          value={selectedType}
-          onChange={setSelectedType}
-          ariaLabel={isEn ? "Filter archive by type" : "ধরন অনুযায়ী ফিল্টার"}
-        />
+        <div className="w-full sm:w-auto flex justify-start sm:justify-end">
+          <FilterSelector
+            options={filterTypes}
+            value={selectedType}
+            onChange={setSelectedType}
+            ariaLabel={isEn ? "Filter archive by type" : "ধরন অনুযায়ী ফিল্টার"}
+          />
+        </div>
       </div>
 
       {/* Events Archive Grid */}
