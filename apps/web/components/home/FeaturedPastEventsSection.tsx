@@ -77,7 +77,7 @@ export default function FeaturedPastEventsSection({
             {items.map((event, idx) => (
               <div
                 key={event.id || idx}
-                className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)]"
+                className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300"
               >
                 {event.bannerUrl && (
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-950">
@@ -95,7 +95,7 @@ export default function FeaturedPastEventsSection({
                     {event.category || (isEn ? "Regular Programs" : isAr ? "برامج منتظمة" : "নিয়মিত কার্যক্রম")}
                   </span>
 
-                  <h3 className="text-lg font-bold font-sans text-ink group-hover:text-brand-800 transition-colors leading-snug line-clamp-1">
+                  <h3 className="text-lg font-bold font-sans text-ink leading-snug line-clamp-1">
                     {event.title}
                   </h3>
 

@@ -244,7 +244,7 @@ export default function Hero({ event: initialEvent }: HeroProps) {
           {/* Left / Mobile-Top: Title, Upcoming Countdown & Actions */}
           <div className="lg:col-span-6 max-w-xl">
           <h1
-            className="text-3xl font-extrabold leading-[1.35] tracking-tight text-ivory sm:text-5xl lg:text-[52px] drop-shadow-sm py-1"
+            className="text-4xl font-extrabold leading-[1.32] tracking-tight text-ivory sm:text-5xl lg:text-[54px] drop-shadow-sm py-1"
           >
             {isEn ? (
               <>
@@ -265,7 +265,7 @@ export default function Hero({ event: initialEvent }: HeroProps) {
           </h1>
 
           <p
-            className="mt-5 max-w-xl text-base leading-relaxed text-ivory/90 sm:text-lg"
+            className="mt-5 max-w-xl text-base leading-relaxed text-ivory/90 sm:text-[19px]"
           >
             {isEn
               ? "Official integrated digital platform for Imam training, Madrasa leadership workshops, Da'wah seminars, and automated post-training follow-up at As-Sunnah Auditorium."

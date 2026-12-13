@@ -273,7 +273,7 @@ export default function BlogListClient({
                 {featured && (
                   <Link
                     href={`${locale === "bn" ? "" : `/${locale}`}/blog/${featured.id}`}
-                    className="group grid grid-cols-1 md:grid-cols-12 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] overflow-hidden"
+                    className="group grid grid-cols-1 md:grid-cols-12 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 overflow-hidden"
                   >
                     <div className="md:col-span-6 aspect-[16/10] md:aspect-auto md:min-h-[280px] overflow-hidden bg-brand-950">
                       <img
@@ -283,7 +283,7 @@ export default function BlogListClient({
                       />
                     </div>
                     <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-center">
-                      <h2 className="text-xl sm:text-2xl font-bold font-sans text-ink group-hover:text-[#008E48] transition-colors leading-snug line-clamp-2">
+                      <h2 className="text-xl sm:text-2xl font-bold font-sans text-ink leading-snug line-clamp-2">
                         {featured.title}
                       </h2>
                       <div
@@ -306,7 +306,7 @@ export default function BlogListClient({
                       <Link
                         key={article.id}
                         href={`${locale === "bn" ? "" : `/${locale}`}/blog/${article.id}`}
-                        className="group rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] overflow-hidden flex flex-col"
+                        className="group rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 overflow-hidden flex flex-col"
                       >
                         <div className="aspect-[16/10] w-full overflow-hidden bg-brand-950">
                           <img
@@ -318,7 +318,7 @@ export default function BlogListClient({
                         </div>
                         <div className="p-6 flex-1 flex flex-col justify-between">
                           <div>
-                            <h2 className="text-lg font-bold font-sans text-ink group-hover:text-[#008E48] transition-colors leading-snug line-clamp-2">
+                            <h2 className="text-lg font-bold font-sans text-ink leading-snug line-clamp-2">
                               {article.title}
                             </h2>
                             <div

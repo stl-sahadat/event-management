@@ -92,7 +92,7 @@ export default function TrainersSection({ trainers }: TrainersSectionProps) {
               return (
               <div
                 key={trainer.id || idx}
-                className="group relative overflow-hidden p-6 rounded-3xl text-center bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] flex flex-col items-center justify-between"
+                className="group relative overflow-hidden p-6 rounded-3xl text-center bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 flex flex-col items-center justify-between"
               >
                 <div className="flex flex-col items-center">
                   {/* Dignified Scholarly Photo */}
@@ -105,7 +105,7 @@ export default function TrainersSection({ trainers }: TrainersSectionProps) {
                     />
                   </div>
 
-                  <h3 className="text-base font-semibold font-sans text-ink group-hover:text-brand-800 transition-colors leading-snug">
+                  <h3 className="text-base font-semibold font-sans text-ink leading-snug">
                     {trainer.name}
                   </h3>
 

@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { FilterSelector } from "@/components/ui/FilterSelector";
 import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -274,7 +273,7 @@ export default function NoticeListClient({
             {/* Pinned / Urgent Notices Section */}
             {pinnedNotices.length > 0 && selectedCategory !== "URGENT" && (
               <div className="space-y-4">
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-900 bg-amber-50/80 px-3 py-1.5 rounded-xl border border-amber-200/80 w-fit">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#006648] bg-[#EEF8F2] px-3.5 py-1.5 rounded-full border border-[#008E48]/20 w-fit">
                   <span>{t("pinnedNotices")}</span>
                 </div>
                 <div className="grid grid-cols-1 gap-4">
@@ -282,14 +281,14 @@ export default function NoticeListClient({
                     <Card
                       key={notice.id}
                       variant="elevated"
-                      className="relative overflow-hidden p-6 rounded-3xl bg-gradient-to-r from-[#EBF7F0]/75 via-white to-[#F7F9ED]/50 border border-[#008E48]/25 shadow-[0_0_26px_rgba(0,122,61,0.085)] group"
+                      className="relative overflow-hidden p-6 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 group"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 text-xs font-bold bg-[#E2F5EB] text-[#006648] rounded-full flex items-center gap-1 border border-[#008E48]/25">
-                            <span>{t("pinned")}</span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <span className="px-3 py-1 text-xs font-bold bg-[#EEF8F2] text-[#006648] rounded-full border border-[#008E48]/20">
+                            {t("pinned")}
                           </span>
-                          <span className="text-xs text-foreground-muted font-medium">
+                          <span className="text-xs text-slate-500 font-medium">
                             {t("publishedOn")} {formatDateBn(notice.createdAt)}
                           </span>
                         </div>
@@ -304,7 +303,7 @@ export default function NoticeListClient({
                         )}
                       </div>
 
-                      <h2 className="text-lg sm:text-xl font-bold font-serif text-foreground group-hover:text-primary transition-colors mb-2">
+                      <h2 className="text-lg sm:text-xl font-bold font-serif text-[#0F2920] mb-2">
                         <Link href={`${locale === "bn" ? "" : `/${locale}`}/notice/${notice.id}`}>
                           {notice.title}
                         </Link>
@@ -346,17 +345,17 @@ export default function NoticeListClient({
                   <Card
                     key={notice.id}
                     variant="elevated"
-                    className="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] group flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 group flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="px-2.5 py-0.5 rounded-full bg-surface-subtle text-foreground-muted font-mono font-medium border border-border/60">
+                        <span className="text-slate-500 font-medium">
                           {formatDateBn(notice.createdAt)}
                         </span>
                         {notice.isPinned && (
-                          <Badge variant="warning" size="sm">
-                            {t("pinned")}
-                          </Badge>
+                          <span className="text-xs font-semibold text-[#006648]">
+                            • {t("pinned")}
+                          </span>
                         )}
                         {notice.eventId && (
                           <Link
@@ -369,7 +368,7 @@ export default function NoticeListClient({
                         )}
                       </div>
 
-                      <h2 className="text-base sm:text-lg font-bold font-serif text-foreground group-hover:text-primary transition-colors leading-snug">
+                      <h2 className="text-base sm:text-lg font-bold font-serif text-[#0F2920] leading-snug">
                         <Link href={`${locale === "bn" ? "" : `/${locale}`}/notice/${notice.id}`}>
                           {notice.title}
                         </Link>

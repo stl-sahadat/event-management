@@ -10,7 +10,6 @@ import {
   toBengaliDigits,
   formatDhakaDateDeterministic,
 } from "@/lib/date-utils";
-import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { FilterSelector } from "@/components/ui/FilterSelector";
 import { Stagger } from "@/components/motion/Stagger";
@@ -259,30 +258,38 @@ export default function EventsListClient({
               <Card
                 key={event.id}
                 variant="elevated"
-                className="group relative p-6 bg-white border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] rounded-3xl flex flex-col justify-between"
+                className="group relative p-6 bg-white border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 rounded-3xl flex flex-col justify-between"
                 data-testid={`event-card-${event.id}`}
               >
                 <div>
-                  {/* Card Header Meta */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-primary-surface text-primary border border-primary/20">
+                  {/* Clean Unboxed Card Header Meta */}
+                  <div className="flex items-center justify-between gap-2 mb-2.5 text-xs">
+                    <span className="font-semibold text-[#006648]">
                       {formatEventType(event.type, locale)}
                     </span>
-                    <Badge variant={status.variant} size="sm">
+                    <span
+                      className={`font-semibold ${
+                        status.variant === "success"
+                          ? "text-emerald-700"
+                          : status.variant === "warning"
+                            ? "text-amber-700"
+                            : "text-slate-500"
+                      }`}
+                    >
                       {status.label}
-                    </Badge>
+                    </span>
                   </div>
 
                   {/* Title & Objective */}
-                  <h2 className="text-xl font-bold font-serif text-foreground group-hover:text-primary transition-colors mb-2 leading-snug">
+                  <h2 className="text-xl font-bold font-serif text-foreground mb-2 leading-snug">
                     {event.title}
                   </h2>
                   <p className="text-xs sm:text-sm text-foreground-muted mb-4 line-clamp-2 leading-relaxed font-sans">
                     {event.objective}
                   </p>
 
-                  {/* Detail Grid */}
-                  <div className="bg-surface-subtle rounded-xl p-4 border border-border/60 space-y-2.5 text-xs sm:text-sm text-foreground mb-4">
+                  {/* Clean Unified Detail Grid */}
+                  <div className="bg-surface-subtle rounded-2xl p-4 border border-slate-200/60 space-y-2.5 text-xs sm:text-sm text-foreground mb-4">
                     <div className="flex items-center gap-2">
                       <span>
                         <strong className="font-medium text-foreground-muted">
@@ -313,7 +320,7 @@ export default function EventsListClient({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-border/60 text-xs text-foreground-muted">
+                    <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-slate-200/70 text-xs text-foreground-muted">
                       <span>
                         <strong className="font-medium">
                           {t("duration")}:
@@ -327,14 +334,13 @@ export default function EventsListClient({
                           : `${toBengaliDigits(event.seats || 0)} টি`}
                       </span>
                     </div>
-                  </div>
 
-                  {/* Live Deadline Countdown */}
-                  <div className="mb-4 p-3 rounded-xl bg-amber-50/70 border border-amber-200/60 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-amber-900">
-                      {t("deadline")}:
-                    </span>
-                    <DeadlineCountdown deadline={event.applicationWindowEnd} />
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-xs">
+                      <span className="font-medium text-foreground-muted">
+                        {t("deadline")}:
+                      </span>
+                      <DeadlineCountdown deadline={event.applicationWindowEnd} />
+                    </div>
                   </div>
                 </div>
 

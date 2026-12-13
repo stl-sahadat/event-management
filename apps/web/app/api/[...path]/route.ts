@@ -46,6 +46,22 @@ async function proxyRequest(
     if (cacheControl) responseHeaders.set("cache-control", cacheControl);
     const disposition = upstream.headers.get("content-disposition");
     if (disposition) responseHeaders.set("content-disposition", disposition);
+    const sessionHeader = upstream.headers.get("x-trainee-session-token");
+    if (sessionHeader) responseHeaders.set("x-trainee-session-token", sessionHeader);
+    const stepUpHeader = upstream.headers.get("x-step-up-token");
+    if (stepUpHeader) responseHeaders.set("x-step-up-token", stepUpHeader);
+
+    const getSetCookie = (
+      upstream.headers as Headers & { getSetCookie?: () => string[] }
+    ).getSetCookie;
+    if (typeof getSetCookie === "function") {
+      for (const sc of getSetCookie.call(upstream.headers)) {
+        responseHeaders.append("set-cookie", sc);
+      }
+    } else {
+      const sc = upstream.headers.get("set-cookie");
+      if (sc) responseHeaders.set("set-cookie", sc);
+    }
 
     const payload = await upstream.arrayBuffer();
     return new NextResponse(payload, {

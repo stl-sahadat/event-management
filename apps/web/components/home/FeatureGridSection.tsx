@@ -72,7 +72,7 @@ export default function FeatureGridSection() {
               style={{
                 transitionDelay: isVisible ? `${index * 60}ms` : "0ms",
               }}
-              className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative overflow-hidden flex flex-col justify-between p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)]"
+              className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative overflow-hidden flex flex-col justify-between p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.11)] transition-shadow duration-300"
             >
               {/* Delicate Inner Islamic Geometric Pattern matching section backdrop */}
               <div
@@ -87,11 +87,11 @@ export default function FeatureGridSection() {
                   </span>
                 </div>
 
-                <h3 className="text-lg sm:text-xl font-semibold text-ink group-hover:text-brand-800 transition-colors duration-200 font-sans leading-snug">
+                <h3 className="text-lg sm:text-[21px] font-semibold text-ink font-sans leading-snug">
                   {feature.title}
                 </h3>
 
-                <p className="mt-2.5 text-[15px] text-muted leading-relaxed font-sans">
+                <p className="mt-2.5 text-[15.5px] sm:text-base text-muted leading-relaxed font-sans">
                   {feature.desc}
                 </p>
               </div>

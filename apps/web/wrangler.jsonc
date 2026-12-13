@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "as-sunnah-event-management",
+  "name": "as-sunnah-foundation",
   "account_id": "fc31ba0e37bdf8432c841f3b92ae6adc",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-04-01",

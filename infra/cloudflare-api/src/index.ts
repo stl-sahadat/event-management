@@ -307,6 +307,139 @@ const worker = {
         );
       }
 
+      // Trainee Demo Login & Edge Session Support
+      if (path === "/auth/trainee/demo-login" && request.method === "POST") {
+        const demoToken = `demo-trainee-${crypto.randomUUID()}`;
+        const demoCsrf = crypto.randomUUID().replace(/-/g, "");
+        const headers = new Headers({
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "x-trainee-session-token": demoToken,
+          ...CORS_HEADERS,
+        });
+        headers.append(
+          "Set-Cookie",
+          `trainee_session=${demoToken}; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax`,
+        );
+        headers.append(
+          "Set-Cookie",
+          `trainee_csrf_token=${demoCsrf}; Max-Age=2592000; Path=/; SameSite=Lax`,
+        );
+        return new Response(
+          JSON.stringify({
+            verified: true,
+            sessionToken: demoToken,
+            profile: {
+              id: "demo-trainee-imam",
+              name: "মাওলানা আব্দুর রহমান (ডেমো ইমাম)",
+              mobile: "+880170000029",
+              is_verified_imam: true,
+              portal_enabled: true,
+              status: "ACTIVE",
+            },
+          }),
+          { status: 201, headers },
+        );
+      }
+
+      if (path === "/trainee/dashboard" && request.method === "GET") {
+        const [{ results: evRows }, { results: resRows }] = await Promise.all([
+          env.DB.prepare("SELECT payload FROM events ORDER BY schedule_start DESC LIMIT 3").all<{ payload: string }>(),
+          env.DB.prepare("SELECT payload FROM resources LIMIT 4").all<{ payload: string }>(),
+        ]);
+        const evs = parseRows<Record<string, unknown>>(evRows);
+        const resourcesList = parseRows<Record<string, unknown>>(resRows);
+        return noStoreJson({
+          profile: {
+            id: "demo-trainee-imam",
+            name: "মাওলানা আব্দুর রহমান (ডেমো ইমাম)",
+            mobile: "+880170000029",
+            imam_role: "খতীব ও ইমাম",
+            is_verified_imam: true,
+            total_points: 180,
+          },
+          unreadNotifications: 1,
+          nextClass: evs[0]
+            ? {
+                id: String(evs[0].id || "cls-demo-1"),
+                title: String(evs[0].title || "ইমাম প্রশিক্ষণ সেশন"),
+                scheduledAt: String(evs[0].scheduleStart || new Date().toISOString()),
+                platform: "ZOOM",
+                joinUrl: "/trainee/classes",
+              }
+            : null,
+          trainings: evs.map((ev, idx) => ({
+            id: String(ev.id),
+            batchName: `ব্যাচ-${45 - idx}`,
+            title: String(ev.title),
+            venue: String(ev.venue || "আস-সুন্নাহ অডিটোরিয়াম, ঢাকা"),
+            schedule: String(ev.duration || "৩ দিন"),
+            status: idx === 0 ? "চলমান" : "সম্পন্ন",
+            progress: idx === 0 ? 65 : 100,
+            completedModules: idx === 0 ? 4 : 6,
+            totalModules: 6,
+          })),
+          newResources: resourcesList,
+          pointsSummary: { total: 180, currentTier: "সক্রিয় ইমাম", pointsHistory: [] },
+        });
+      }
+
+      if (path === "/trainee/trainings" && request.method === "GET") {
+        const { results } = await env.DB.prepare(
+          "SELECT payload FROM events ORDER BY schedule_start DESC LIMIT 5",
+        ).all<{ payload: string }>();
+        const evs = parseRows<Record<string, unknown>>(results);
+        return noStoreJson({
+          trainings: evs.map((ev, idx) => ({
+            id: String(ev.id),
+            batchName: `ব্যাচ-${45 - idx}`,
+            title: String(ev.title),
+            venue: String(ev.venue || "আস-সুন্নাহ অডিটোরিয়াম, ঢাকা"),
+            schedule: String(ev.duration || "৩ দিন"),
+            status: idx === 0 ? "চলমান" : "সম্পন্ন",
+            progress: idx === 0 ? 65 : 100,
+            completedModules: idx === 0 ? 4 : 6,
+            totalModules: 6,
+          })),
+        });
+      }
+
+      if (path === "/trainee/profile" && request.method === "GET") {
+        return noStoreJson({
+          profile: {
+            id: "demo-trainee-imam",
+            name: "মাওলানা আব্দুর রহমান (ডেমো ইমাম)",
+            mobile: "+880170000029",
+            imam_role: "খতীব ও ইমাম",
+            is_verified_imam: true,
+            total_points: 180,
+          },
+        });
+      }
+
+      if (path === "/trainee/classes" && request.method === "GET") {
+        return noStoreJson({ upcoming: [], recorded: [], attendanceRate: 100 });
+      }
+
+      if (path === "/trainee/resources" && request.method === "GET") {
+        const { results } = await env.DB.prepare("SELECT payload FROM resources").all<{ payload: string }>();
+        return noStoreJson({ items: parseRows(results) });
+      }
+
+      if (
+        (path === "/trainee/certificates" ||
+          path === "/trainee/field-work" ||
+          path === "/trainee/notifications" ||
+          path === "/trainee/devices") &&
+        request.method === "GET"
+      ) {
+        return noStoreJson({ items: [], certificates: [], history: [], notifications: [], devices: [] });
+      }
+
+      if (path === "/trainee/logout" && request.method === "POST") {
+        return noStoreJson({ success: true });
+      }
+
       return noStoreJson({ message: "Not Found", path }, 404);
     } catch (error) {
       return noStoreJson(

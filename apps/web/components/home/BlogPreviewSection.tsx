@@ -100,7 +100,7 @@ export default function BlogPreviewSection({
             {items.map((art) => (
               <div
                 key={art.id}
-                className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative overflow-hidden flex flex-col justify-between p-6 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)]"
+                className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-start group relative overflow-hidden flex flex-col justify-between p-6 rounded-3xl bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300"
               >
                 <div
                   aria-hidden="true"
@@ -116,7 +116,7 @@ export default function BlogPreviewSection({
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-semibold font-sans text-ink group-hover:text-brand-800 transition-colors leading-snug line-clamp-2">
+                  <h3 className="text-lg font-semibold font-sans text-ink leading-snug line-clamp-2">
                     {art.title}
                   </h3>
 

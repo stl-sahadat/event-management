@@ -115,32 +115,6 @@ export default function Header({
     {
       href: `${localePrefix}/notice`,
       label: t("notice"),
-      children: [
-        {
-          href: `${localePrefix}/notice`,
-          label: isEn ? "All Notices" : isAr ? "جميع الإعلانات" : "সকল নোটিশ",
-        },
-        {
-          href: `${localePrefix}/notice?category=URGENT`,
-          label: isEn ? "Urgent Announcements" : isAr ? "إعلانات عاجلة" : "জরুরি ঘোষণা",
-        },
-        {
-          href: `${localePrefix}/notice?category=EXAM`,
-          label: isEn ? "Exams & Classes" : isAr ? "الاختبارات والدروس" : "পরীক্ষা ও ক্লাস",
-        },
-        {
-          href: `${localePrefix}/notice?category=GENERAL`,
-          label: isEn ? "General Notices" : isAr ? "إعلانات عامة" : "সাধারণ",
-        },
-        ...(districtCircularsEnabled
-          ? [
-              {
-                href: `${localePrefix}/circulars`,
-                label: isEn ? "Training Circulars" : isAr ? "نشرات التدريب" : "প্রশিক্ষণ সার্কুলার",
-              },
-            ]
-          : []),
-      ],
     },
     { href: `${localePrefix}/contact`, label: t("contact") },
   ];
@@ -196,7 +170,7 @@ export default function Header({
       }`}
     >
       {/* Bright Pearl Frosted Glass Bar: Crisp contrast over dark Hero & clean on scroll */}
-      <div className="w-full bg-white/90 backdrop-blur-xl border-b border-emerald-950/10 px-4 sm:px-6 lg:px-8 py-3 shadow-[0_6px_28px_-6px_rgba(0,46,41,0.12)]">
+      <div className="w-full bg-white/95 backdrop-blur-xl border-b border-emerald-950/10 px-4 sm:px-6 lg:px-8 py-3.5 shadow-[0_6px_28px_-6px_rgba(0,46,41,0.12)]">
         <div className="mx-auto w-full max-w-7xl flex items-center justify-between gap-4">
           {/* 1. Left: Official As-Sunnah Logo */}
           <Link
@@ -207,9 +181,9 @@ export default function Header({
             <AsSunnahLogo />
           </Link>
 
-          {/* 2. Center: Desktop Horizontal Navigation Links with Hover Dropdowns */}
+          {/* 2. Center: Desktop Horizontal Navigation Links (Official As-Sunnah Scale & Clarity) */}
           <nav
-            className="hidden lg:flex items-center gap-4 xl:gap-6 text-[14.5px] xl:text-[15.5px] font-normal text-ink"
+            className="hidden lg:flex items-center gap-5 xl:gap-7 text-[15.5px] xl:text-[17px] font-semibold text-ink"
             aria-label={isEn ? "Main Navigation" : isAr ? "التنقل الرئيسي" : "প্রধান নেভিগেশন"}
           >
             {navLinks.map((item) => {
@@ -239,8 +213,8 @@ export default function Header({
                     prefetch={false}
                     className={`inline-flex items-center gap-1 transition-all duration-150 py-1.5 border-b-2 cursor-pointer whitespace-nowrap leading-6 ${
                       isActive
-                        ? "text-brand-600 font-normal border-brand-600"
-                        : "border-transparent text-ink hover:text-brand-600 hover:border-brand-600/40"
+                        ? "text-brand-700 font-bold border-brand-600"
+                        : "border-transparent text-ink hover:text-brand-700 hover:border-brand-600/40"
                     }`}
                   >
                     <span>{item.label}</span>

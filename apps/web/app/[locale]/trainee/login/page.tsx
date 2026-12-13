@@ -73,7 +73,7 @@ function TraineeLoginContent() {
             setSessionToken(data.sessionToken);
           }
           setMessage("লগইন সফল হয়েছে! ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে...");
-          setTimeout(() => router.push("/bn/trainee"), 800);
+          setTimeout(() => router.push(`${prefix}/trainee`), 800);
         })
         .catch((err: unknown) => {
           setError(
@@ -90,12 +90,12 @@ function TraineeLoginContent() {
       if (existing) {
         traineeFetch("/api/trainee/dashboard")
           .then((res) => {
-            if (res.ok) router.push("/bn/trainee");
+            if (res.ok) router.push(`${prefix}/trainee`);
           })
           .catch(() => {});
       }
     }
-  }, [searchParams, router]);
+  }, [searchParams, router, prefix]);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -167,7 +167,7 @@ function TraineeLoginContent() {
       }
 
       setMessage("লগইন সফল হয়েছে! ড্যাশবোর্ডে প্রবেশ করা হচ্ছে...");
-      setTimeout(() => router.push("/bn/trainee"), 600);
+      setTimeout(() => router.push(`${prefix}/trainee`), 600);
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "ওটিপি যাচাই করা সম্ভব হয়নি।",
@@ -227,8 +227,12 @@ function TraineeLoginContent() {
       if (!res.ok) {
         throw new Error(data?.message || "ডেমো ট্রেইনি লগইন এই মুহূর্তে সক্রিয় নয়।");
       }
+      if (data?.sessionToken) {
+        setSessionToken(data.sessionToken);
+      }
       setMessage("ডেমো ট্রেইনি হিসেবে লগইন সফল হয়েছে! প্রবেশ করা হচ্ছে...");
-      router.push("/bn/trainee");
+      router.push(`${prefix}/trainee`);
+      router.refresh();
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "ডেমো ট্রেইনি লগইন ব্যর্থ হয়েছে।",

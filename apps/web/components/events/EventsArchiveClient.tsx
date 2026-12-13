@@ -7,7 +7,6 @@ import { Event } from "@as-sunnah/shared";
 import { formatEventType } from "@/app/[locale]/events/page";
 import { toBengaliDigits } from "@/lib/date-utils";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { FilterSelector } from "@/components/ui/FilterSelector";
 import { Stagger } from "@/components/motion/Stagger";
 
@@ -159,21 +158,21 @@ export default function EventsArchiveClient({
             <Card
               key={event.id}
               variant="elevated"
-              className="group p-6 bg-white border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] rounded-3xl flex flex-col justify-between"
+              className="group p-6 bg-white border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 rounded-3xl flex flex-col justify-between"
             >
               <div>
-                {/* Meta Header */}
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-surface text-primary border border-primary/20">
+                {/* Clean Unboxed Meta Header */}
+                <div className="flex items-center justify-between gap-2 mb-2.5 text-xs">
+                  <span className="font-semibold text-[#006648]">
                     {formatEventType(event.type, locale)}
                   </span>
-                  <Badge variant="success" size="sm">
+                  <span className="font-semibold text-slate-500">
                     {isEn ? "Completed" : "সম্পন্ন"}
-                  </Badge>
+                  </span>
                 </div>
 
                 {/* Title */}
-                <h2 className="text-lg font-bold font-serif text-foreground group-hover:text-primary transition-colors mb-3 leading-snug">
+                <h2 className="text-lg font-bold font-serif text-foreground mb-3 leading-snug">
                   {event.title}
                 </h2>
 
@@ -206,17 +205,13 @@ export default function EventsArchiveClient({
                   </p>
                 </div>
 
-                {/* Media Badges: Photos, Videos, Report */}
-                <div className="flex flex-wrap items-center gap-1.5 mb-5 text-[11px] text-foreground-subtle">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-subtle border border-border/60">
-                    <span>{t("photoAlbums")}</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-subtle border border-border/60">
-                    <span>{t("videoClips")}</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-subtle border border-border/60">
-                    <span>{t("eventReport")}</span>
-                  </span>
+                {/* Clean Unboxed Media Summary */}
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-5 text-xs text-slate-500">
+                  <span>{t("photoAlbums")}</span>
+                  <span aria-hidden="true">•</span>
+                  <span>{t("videoClips")}</span>
+                  <span aria-hidden="true">•</span>
+                  <span>{t("eventReport")}</span>
                 </div>
               </div>
 

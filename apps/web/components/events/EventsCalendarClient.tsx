@@ -359,12 +359,12 @@ export default function EventsCalendarClient({
                             ({hijriFull})
                           </span>
                         )}
-                        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#006648] border border-slate-200/80">
+                        <span className="text-xs font-semibold text-[#006648]">
                           {formatEventType(ev.type, locale)}
                         </span>
-                        <Badge variant={status.variant} size="sm">
-                          {status.label}
-                        </Badge>
+                        <span className="text-xs font-medium text-slate-500">
+                          • {status.label}
+                        </span>
                       </div>
                       <h3 className="text-base sm:text-lg font-bold font-serif text-[#0F2920]">
                         {ev.title}
@@ -751,16 +751,22 @@ export default function EventsCalendarClient({
               <Card
                 key={ev.id}
                 variant="elevated"
-                className="p-5 sm:p-6 bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:border-[#008E48]/30 transition-all duration-300 flex flex-col justify-between rounded-3xl"
+                className="p-5 sm:p-6 bg-white border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)] transition-shadow duration-300 flex flex-col justify-between rounded-3xl"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E6F7EE] text-[#006648] ring-1 ring-[#008E48]/20">
+                  <div className="flex items-center justify-between gap-2 mb-2.5 text-xs">
+                    <span className="font-semibold text-[#006648]">
                       {formatEventType(ev.type, locale)}
                     </span>
-                    <Badge variant={status.variant} size="sm">
+                    <span
+                      className={`font-semibold ${
+                        status.variant === "success"
+                          ? "text-emerald-700"
+                          : "text-slate-500"
+                      }`}
+                    >
                       {status.label}
-                    </Badge>
+                    </span>
                   </div>
 
                   <h3 className="text-base font-bold font-serif text-[#0F2920] mb-2 leading-snug">

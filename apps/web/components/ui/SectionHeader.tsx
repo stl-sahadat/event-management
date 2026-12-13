@@ -45,7 +45,7 @@ export function SectionHeader({
         shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
       } ${isCenter ? "text-center mx-auto max-w-2xl" : "text-left max-w-2xl"} ${className}`}
     >
-      <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[var(--color-foreground)] tracking-tight leading-[1.35] font-serif py-0.5">
+      <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-[var(--color-foreground)] tracking-tight leading-[1.32] font-serif py-0.5">
         {title}
       </h2>
     </div>
