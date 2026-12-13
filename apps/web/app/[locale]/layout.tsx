@@ -146,16 +146,25 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const [bnMessages, enMessages, arMessages] = await Promise.all([
-    import("../../messages/bn.json").then((m) => m.default),
-    import("../../messages/en.json").then((m) => m.default),
-    import("../../messages/ar.json").then((m) => m.default),
-  ]);
+  const bnMessages = await import("../../messages/bn.json").then((m) => m.default);
+  let activeMessages: AbstractIntlMessages = bnMessages as AbstractIntlMessages;
+  if (locale === "en") {
+    const enMessages = await import("../../messages/en.json").then((m) => m.default);
+    activeMessages = { ...bnMessages, ...enMessages } as AbstractIntlMessages;
+  } else if (locale === "ar") {
+    const [enMessages, arMessages] = await Promise.all([
+      import("../../messages/en.json").then((m) => m.default),
+      import("../../messages/ar.json").then((m) => m.default),
+    ]);
+    activeMessages = {
+      ...bnMessages,
+      ...enMessages,
+      ...arMessages,
+    } as AbstractIntlMessages;
+  }
   const messagesByLocale = {
-    bn: bnMessages as AbstractIntlMessages,
-    en: { ...bnMessages, ...enMessages } as AbstractIntlMessages,
-    ar: { ...bnMessages, ...enMessages, ...arMessages } as AbstractIntlMessages,
-  };
+    [locale]: activeMessages,
+  } as Record<"bn" | "en" | "ar", AbstractIntlMessages>;
 
   return (
     <html

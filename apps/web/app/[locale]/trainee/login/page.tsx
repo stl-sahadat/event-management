@@ -588,24 +588,37 @@ function TraineeLoginContent() {
         </button>
 
         {/* Registration Guidance + Back Home */}
-        <div className="mt-6 pt-4 border-t border-white/15 text-center space-y-1.5 text-xs">
-          <p className="text-ivory/80">
+        <div className="mt-6 pt-4 border-t border-white/15 text-center space-y-2 text-xs">
+          <p className="text-ivory/85">
             {isEn
-              ? "New trainee? "
+              ? "New trainee? Apply first — portal opens after Admin approval:"
               : isAr
-                ? "متدرب جديد؟ "
-                : "নতুন প্রশিক্ষণার্থী? "}
+                ? "متدرب جديد؟ قدّم أولاً وسيتاح الدخول بعد موافقة الإدارة:"
+                : "নতুন প্রশিক্ষণার্থী? সাইনআপ বা নিবন্ধনের জন্য চলমান প্রশিক্ষণে আবেদন করুন (অ্যাডমিন অনুমোদনের পর লগইন চালু হবে):"}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
               href={`${prefix}/events`}
               className="text-amber-300 font-semibold hover:underline"
             >
               {isEn
-                ? "Apply to an active event →"
+                ? "Apply to Event →"
                 : isAr
-                  ? "قدّم على الفعاليات الجارية ←"
-                  : "চলমান ইভেন্টে আবেদন করুন →"}
+                  ? "قدّم على الفعاليات ←"
+                  : "আবেদন করুন →"}
             </Link>
-          </p>
+            <span className="text-white/30">|</span>
+            <Link
+              href={`${prefix}/events/status`}
+              className="text-emerald-200 font-semibold hover:underline"
+            >
+              {isEn
+                ? "Check Approval Status"
+                : isAr
+                  ? "حالة الطلب"
+                  : "অনুমোদনের অবস্থা যাচাই"}
+            </Link>
+          </div>
           <Link
             href={prefix}
             className="text-ivory/75 hover:text-white hover:underline min-h-[40px] inline-flex items-center justify-center px-4 py-1.5 rounded"

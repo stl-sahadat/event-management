@@ -468,20 +468,93 @@ const worker = {
       }
 
       if (path === "/trainee/profile" && request.method === "GET") {
+        const { results } = await env.DB.prepare(
+          "SELECT payload FROM events ORDER BY schedule_start DESC LIMIT 4",
+        ).all<{ payload: string }>();
+        const evs = parseRows<Record<string, unknown>>(results);
         return noStoreJson({
           profile: {
             id: "demo-trainee-imam",
-            name: "মাওলানা আব্দুর রহমান (ডেমো ইমাম)",
+            name: "মাওলানা আব্দুর রহমান",
             mobile: "+880170000029",
+            email: "imam.abdurrahman@assunnah.org",
+            category: "IMAM",
+            status: "ACTIVE",
             imam_role: "খতীব ও ইমাম",
             is_verified_imam: true,
             total_points: 180,
+            division: { nameBn: "ঢাকা বিভাগ" },
+            district: { nameBn: "ঢাকা" },
+            upazila: { nameBn: "বাড্ডা" },
+            createdAt: "2026-01-15T09:00:00.000Z",
           },
+          trainings: evs.map((ev, idx) => ({
+            id: String(ev.id),
+            batchName: `ব্যাচ-${45 - idx}`,
+            title: String(ev.title),
+            enrollmentDate: "২০২৬-১১-১৫",
+            venue: String(ev.venue || "আস-সুন্নাহ অডিটোরিয়াম, ঢাকা"),
+            schedule: String(ev.duration || "৩ দিন"),
+            status: idx === 0 ? "চলমান" : "সম্পন্ন",
+            progress: idx === 0 ? 65 : 100,
+            completedModules: idx === 0 ? 4 : 6,
+            totalModules: 6,
+            trainers: [
+              {
+                id: "trainer-1",
+                name: "শায়খ আহমাদুল্লাহ",
+                bio: "চেয়ারম্যান, আস্-সুন্নাহ ফাউন্ডেশন",
+                contact: "সমন্বয় ডেস্ক · ০৯৬১০-০০১০৮৯",
+              },
+            ],
+          })),
         });
       }
 
       if (path === "/trainee/classes" && request.method === "GET") {
-        return noStoreJson({ upcoming: [], recorded: [], attendanceRate: 100 });
+        const { results } = await env.DB.prepare(
+          "SELECT payload FROM events ORDER BY schedule_start DESC LIMIT 2",
+        ).all<{ payload: string }>();
+        const evs = parseRows<Record<string, unknown>>(results);
+        return noStoreJson({
+          upcomingClasses: evs.slice(0, 1).map((ev) => ({
+            id: String(ev.id),
+            title: String(ev.title),
+            trainingTitle: "ইমাম ও খতীব দক্ষতা উন্নয়ন কর্মসূচি",
+            batchName: "ব্যাচ-৪৫",
+            scheduleStart: String(ev.scheduleStart || "2027-01-03T09:41:27.462Z"),
+            scheduleEnd: String(ev.scheduleEnd || "2027-01-04T09:41:27.462Z"),
+            type: "OFFLINE",
+            venue: String(ev.venue || "আস-সুন্নাহ অডিটোরিয়াম, ঢাকা"),
+            joinUrl: null,
+            trainerName: "শায়খ আহমাদুল্লাহ",
+            status: "SCHEDULED",
+            duration: String(ev.duration || "২ দিন"),
+          })),
+          recordedClasses: [],
+          attendance: {
+            totalClasses: 6,
+            attendedCount: 5,
+            attendanceRate: 83,
+            logs: [],
+          },
+        });
+      }
+
+      if (path === "/trainee/devices" && request.method === "GET") {
+        return noStoreJson({
+          devices: [
+            {
+              id: "device-current-session",
+              deviceId: "browser-session",
+              deviceName: "মোবাইল / ওয়েব ব্রাউজার",
+              ipAddress: "যাচাইকৃত সেশন",
+              lastActive: new Date().toISOString(),
+              createdAt: "2026-11-15T09:00:00.000Z",
+              isCurrent: true,
+            },
+          ],
+        });
       }
 
       if (path === "/trainee/resources" && request.method === "GET") {
@@ -492,11 +565,10 @@ const worker = {
       if (
         (path === "/trainee/certificates" ||
           path === "/trainee/field-work" ||
-          path === "/trainee/notifications" ||
-          path === "/trainee/devices") &&
+          path === "/trainee/notifications") &&
         request.method === "GET"
       ) {
-        return noStoreJson({ items: [], certificates: [], history: [], notifications: [], devices: [] });
+        return noStoreJson({ items: [], certificates: [], history: [], notifications: [] });
       }
 
       if (path === "/trainee/push/vapid-public-key" && request.method === "GET") {

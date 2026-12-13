@@ -202,15 +202,24 @@ export default function TraineeLayout({
       icon: (
         <svg
           className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
           viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
         >
           <path
+            d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5h-4a.5.5 0 01-.5-.5v-4.5a2 2 0 00-4 0V20a.5.5 0 01-.5.5h-4A1.5 1.5 0 014 19v-8.5z"
+            fill="currentColor"
+            fillOpacity="0.16"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M2.5 11.2L12 3.5l9.5 7.7"
+            stroke="currentColor"
+            strokeWidth="1.9"
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
           />
         </svg>
       ),
@@ -222,16 +231,30 @@ export default function TraineeLayout({
       icon: (
         <svg
           className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
           viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+          <rect
+            x="3"
+            y="6"
+            width="13"
+            height="12"
+            rx="3"
+            fill="currentColor"
+            fillOpacity="0.16"
+            stroke="currentColor"
+            strokeWidth="1.8"
           />
+          <path
+            d="M16 10.2l4.15-2.35A1 1 0 0121.5 8.72v6.56a1 1 0 01-1.35.87L16 13.8v-3.6z"
+            fill="currentColor"
+            fillOpacity="0.28"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <circle cx="8" cy="12" r="1.5" fill="currentColor" />
         </svg>
       ),
     },
@@ -242,15 +265,31 @@ export default function TraineeLayout({
       icon: (
         <svg
           className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
           viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
         >
           <path
-            strokeLinecap="round"
+            d="M4 5.5A2.5 2.5 0 016.5 3H12v16.5l-1.2-.55a5 5 0 00-4.3-.08L4 20V5.5z"
+            fill="currentColor"
+            fillOpacity="0.16"
+            stroke="currentColor"
+            strokeWidth="1.8"
             strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+          />
+          <path
+            d="M20 5.5A2.5 2.5 0 0017.5 3H12v16.5l1.2-.55a5 5 0 014.3-.08L20 20V5.5z"
+            fill="currentColor"
+            fillOpacity="0.26"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M7.5 7.5h2M7.5 10.5h2M14.5 7.5h2M14.5 10.5h2"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
           />
         </svg>
       ),
@@ -262,15 +301,38 @@ export default function TraineeLayout({
       icon: (
         <svg
           className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
           viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
         >
+          <rect
+            x="5"
+            y="4.5"
+            width="14"
+            height="16.5"
+            rx="3"
+            fill="currentColor"
+            fillOpacity="0.16"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="8.5"
+            y="2.8"
+            width="7"
+            height="3.4"
+            rx="1.2"
+            fill="currentColor"
+            fillOpacity="0.28"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          />
           <path
+            d="M9 13l2 2 4-4.5"
+            stroke="currentColor"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
           />
         </svg>
       ),
@@ -282,15 +344,26 @@ export default function TraineeLayout({
       icon: (
         <svg
           className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
           viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
         >
+          <circle
+            cx="12"
+            cy="8.2"
+            r="3.7"
+            fill="currentColor"
+            fillOpacity="0.24"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
           <path
+            d="M5 19.5c.8-3.3 3.5-5 7-5s6.2 1.7 7 5"
+            fill="currentColor"
+            fillOpacity="0.14"
+            stroke="currentColor"
+            strokeWidth="1.8"
             strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
           />
         </svg>
       ),
@@ -414,10 +487,10 @@ export default function TraineeLayout({
                 className="hidden lg:block h-5 w-px bg-emerald-950/12"
               />
 
-              {/* Return to Main Website */}
+              {/* Return to Main Website (Visible on Mobile & Desktop) */}
               <Link
                 href="/"
-                className="hidden lg:inline-flex items-center gap-1.5 text-[#0F2920] hover:text-[#007A3D] text-xs sm:text-[13px] font-sans font-semibold px-2.5 h-9 rounded-lg hover:bg-[#EEF5F1]/60 transition-colors"
+                className="inline-flex items-center gap-1.5 text-[#0F2920] hover:text-[#007A3D] text-[11.5px] sm:text-[13px] font-sans font-semibold px-2.5 h-8 sm:h-9 rounded-lg border border-emerald-950/12 bg-[#F4F8F6] hover:bg-[#E2F5EB] transition-colors shrink-0 [-webkit-tap-highlight-color:transparent]"
                 title="মূল ওয়েবসাইটে ফিরে যান"
               >
                 <span>মূল সাইট</span>
@@ -439,7 +512,7 @@ export default function TraineeLayout({
               {/* Sign Out Button */}
               <button
                 onClick={handleLogout}
-                className="hidden sm:inline-flex items-center gap-1.5 text-[#0F2920] hover:text-[#B91C1C] text-xs sm:text-[13px] font-sans font-semibold px-3 h-9 rounded-lg border border-emerald-950/12 hover:border-[#B91C1C]/30 hover:bg-red-50/60 transition-colors cursor-pointer active:scale-[0.98]"
+                className="hidden sm:inline-flex items-center gap-1.5 text-[#0F2920] hover:text-[#B91C1C] text-xs sm:text-[13px] font-sans font-semibold px-3 h-9 rounded-lg border border-emerald-950/12 hover:border-[#B91C1C]/30 hover:bg-red-50/60 transition-colors cursor-pointer [-webkit-tap-highlight-color:transparent]"
                 title="লগআউট"
               >
                 <svg
@@ -509,7 +582,7 @@ export default function TraineeLayout({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex flex-col items-center justify-center min-h-[48px] min-w-[48px] text-[11.5px] font-sans transition-colors focus-visible:ring-2 focus-visible:ring-[#007A3D] focus-visible:outline-none ${
+                className={`relative flex flex-col items-center justify-center min-h-[48px] min-w-[48px] text-[11px] font-sans transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#007A3D] [-webkit-tap-highlight-color:transparent] ${
                   isActive
                     ? "text-[#007A3D] font-bold"
                     : "text-[#527867] hover:text-[#0F2920] font-medium"
@@ -522,8 +595,8 @@ export default function TraineeLayout({
                   />
                 )}
                 <div
-                  className={`p-1 rounded-lg [&>svg]:w-5 [&>svg]:h-5 ${
-                    isActive ? "text-[#007A3D]" : ""
+                  className={`px-2.5 py-1 rounded-xl transition-colors [&>svg]:w-5 [&>svg]:h-5 ${
+                    isActive ? "bg-[#E8F6EE] text-[#007A3D]" : "bg-transparent"
                   }`}
                 >
                   {item.icon}

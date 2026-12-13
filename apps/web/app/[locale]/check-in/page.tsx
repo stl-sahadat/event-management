@@ -4,12 +4,19 @@
 // Purpose: High-speed gate intake with huge scan result feedback cards, offline sync indicator, and event conclusion.
 // Key Features: Huge high-visibility result cards (green/red), gate sync indicator, stats overview, walk-in support, strict testid preservation.
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { getCsrfToken } from "@/lib/csrf";
 import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
 import { toBengaliDigits } from "@/lib/date-utils";
+
+interface GateOperator {
+  id?: string;
+  name?: string;
+  email?: string;
+  role?: string;
+}
 
 interface CheckInStats {
   eventId: string;
@@ -53,6 +60,73 @@ function CheckInContent() {
   const [reportNote, setReportNote] = useState<string>("");
   const [completedStatus, setCompletedStatus] = useState<string | null>(null);
 
+  // Custom Gate Selector Popup state (replaces dark OS native <select> dialog)
+  const [gateOpen, setGateOpen] = useState<boolean>(false);
+  const gateContainerRef = useRef<HTMLDivElement>(null);
+
+  // Gate Staff Login / Logout state
+  const [operator, setOperator] = useState<GateOperator | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+  const [loginEmail, setLoginEmail] = useState<string>("");
+  const [loginPassword, setLoginPassword] = useState<string>("");
+  const [loginLoading, setLoginLoading] = useState<boolean>(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  const gateOptions = [
+    {
+      id: "Gate 1",
+      label: isEn
+        ? "Gate 1 (Main Entrance)"
+        : isAr
+          ? "البوابة 1 (المدخل الرئيسي)"
+          : "গেট ১ (প্রধান ফটক)",
+    },
+    {
+      id: "Gate 2",
+      label: isEn
+        ? "Gate 2 (East Wing)"
+        : isAr
+          ? "البوابة 2 (الجناح الشرقي)"
+          : "গেট ২ (পূর্ব পাশ)",
+    },
+    {
+      id: "VIP Gate",
+      label: isEn
+        ? "VIP & Guests Gate"
+        : isAr
+          ? "بوابة كبار الشخصيات والضيوف"
+          : "ভিআইপি ও অতিথি গেট",
+    },
+  ];
+  const currentGateOption =
+    gateOptions.find((g) => g.id === gateId) || gateOptions[0];
+
+  useEffect(() => {
+    if (!gateOpen) return;
+    const handleOutside = (event: MouseEvent | TouchEvent) => {
+      if (
+        gateContainerRef.current &&
+        event.target instanceof Node &&
+        !gateContainerRef.current.contains(event.target)
+      ) {
+        setGateOpen(false);
+      }
+    };
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setGateOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside, { passive: true });
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [gateOpen]);
+
   const getAuthHeaders = (includeCsrf = false): Record<string, string> => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -73,6 +147,99 @@ function CheckInContent() {
       }
     }
     return headers;
+  };
+
+  const checkOperatorSession = async () => {
+    try {
+      const res = await fetch("/api/auth/admin/me", {
+        credentials: "include",
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        const me = await res.json();
+        setOperator(me?.user || me);
+        return;
+      }
+    } catch {}
+    setOperator(null);
+  };
+
+  useEffect(() => {
+    let ignore = false;
+    fetch("/api/auth/admin/me", {
+      credentials: "include",
+      headers: getAuthHeaders(),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((me) => {
+        if (!ignore) {
+          setOperator(me ? me.user || me : null);
+        }
+      })
+      .catch(() => {
+        if (!ignore) setOperator(null);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const handleOperatorLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    setLoginLoading(true);
+    try {
+      const res = await fetch("/api/auth/admin/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: loginEmail.trim(),
+          password: loginPassword,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          data?.message ||
+            (isEn
+              ? "Invalid email or password"
+              : "সঠিক ইমেইল ও পাসওয়ার্ড দিন"),
+        );
+      }
+      if (typeof window !== "undefined" && data?.accessToken) {
+        localStorage.setItem("admin_token", data.accessToken);
+      }
+      setAuthModalOpen(false);
+      setLoginPassword("");
+      await checkOperatorSession();
+    } catch (err: unknown) {
+      setLoginError(
+        err instanceof Error
+          ? err.message
+          : isEn
+            ? "Sign in failed"
+            : "লগইন সম্পন্ন হয়নি",
+      );
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleOperatorLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+        headers: getAuthHeaders(true),
+      });
+    } catch {}
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("token");
+      localStorage.removeItem("admin_token");
+      localStorage.removeItem("volunteer_token");
+    }
+    setOperator(null);
   };
 
   const fetchStats = async (id: string) => {
@@ -292,16 +459,70 @@ function CheckInContent() {
         }
       />
 
-      <div className="py-8 px-4 sm:px-6 lg:px-8">
+      <div className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn">
 
+        {/* Gate Operator Auth Bar (Login / Logout Option) */}
+        <div className="bg-white rounded-2xl border border-slate-200/60 px-4 sm:px-5 py-3.5 shadow-[0_2px_18px_rgba(0,122,61,0.06)] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-xl bg-[#E8F6EE] text-[#007A3D] flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-slate-500 block">
+                {isEn ? "Gate Operator Session" : isAr ? "جلسة مشغل البوابة" : "গেট অপারেটর সেশন"}
+              </span>
+              <span className="text-xs sm:text-sm font-bold text-[#0F2920] truncate block">
+                {operator
+                  ? operator.name || operator.email || (isEn ? "Authenticated Officer" : "লগইনকৃত দায়িত্বশীল")
+                  : isEn
+                    ? "Not signed in"
+                    : isAr
+                      ? "غير مسجل الدخول"
+                      : "লগইন করা নেই"}
+              </span>
+            </div>
+          </div>
+
+          {operator ? (
+            <button
+              type="button"
+              onClick={handleOperatorLogout}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-xs font-bold text-[#B91C1C] transition-colors cursor-pointer"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span>{isEn ? "Sign Out" : isAr ? "تسجيل الخروج" : "লগআউট করুন"}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setLoginError(null);
+                setAuthModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#008E48] to-[#006648] hover:from-[#007A3D] hover:to-[#005C2E] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" />
+              </svg>
+              <span>{isEn ? "Operator Sign In" : isAr ? "تسجيل الدخول" : "গেট লগইন করুন"}</span>
+            </button>
+          )}
+        </div>
+
         {/* Event Selector & Real-Time Stats */}
-        <div className="relative overflow-hidden bg-white p-5 md:p-6 rounded-3xl border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] space-y-4">
+        <div className="relative bg-white p-5 md:p-6 rounded-3xl border border-slate-200/45 shadow-[0_0_26px_rgba(0,122,61,0.085)] space-y-4">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 pattern-islamic opacity-45 [mask-image:radial-gradient(circle_at_92%_12%,black_0%,transparent_58%)]"
-          />
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
+          >
+            <div className="absolute inset-0 pattern-islamic opacity-45 [mask-image:radial-gradient(circle_at_92%_12%,black_0%,transparent_58%)]" />
+          </div>
+          <div className="relative z-20 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
               <label
                 htmlFor="event-id-input"
@@ -322,52 +543,93 @@ function CheckInContent() {
                   }
                   value={eventId}
                   onChange={(e) => setEventId(e.target.value)}
-                  className="flex-1 border border-slate-300 rounded-lg px-3.5 py-2 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition"
+                  className="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition"
                 />
                 <button
                   type="button"
                   onClick={() => fetchStats(eventId)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold transition shadow-2xs cursor-pointer"
+                  className="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold transition shadow-2xs cursor-pointer"
                 >
                   {isEn ? "Load Stats" : isAr ? "عرض الإحصائيات" : "তথ্য দেখুন"}
                 </button>
               </div>
             </div>
-            <div>
+            <div ref={gateContainerRef} className="relative">
               <label
                 htmlFor="gate-id-select"
                 className="block text-xs font-semibold text-slate-700 mb-1"
               >
                 {isEn ? "Entrance Gate" : isAr ? "البوابة" : "প্রবেশদ্বার"}
               </label>
-              <select
+              <button
                 id="gate-id-select"
-                value={gateId}
-                onChange={(e) => setGateId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={gateOpen}
+                onClick={() => setGateOpen((prev) => !prev)}
+                className="w-full flex items-center justify-between gap-2 border border-[#008E48]/30 bg-white hover:bg-[#F4F8F6] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#0F2920] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008E48] transition-colors cursor-pointer min-h-[42px]"
               >
-                <option value="Gate 1">
-                  {isEn
-                    ? "Gate 1 (Main Entrance)"
-                    : isAr
-                      ? "البوابة 1 (المدخل الرئيسي)"
-                      : "গেট ১ (প্রধান ফটক)"}
-                </option>
-                <option value="Gate 2">
-                  {isEn
-                    ? "Gate 2 (East Wing)"
-                    : isAr
-                      ? "البوابة 2 (الجناح الشرقي)"
-                      : "গেট ২ (পূর্ব পাশ)"}
-                </option>
-                <option value="VIP Gate">
-                  {isEn
-                    ? "VIP & Guests Gate"
-                    : isAr
-                      ? "بوابة كبار الشخصيات والضيوف"
-                      : "ভিআইপি ও অতিথি গেট"}
-                </option>
-              </select>
+                <span className="truncate">{currentGateOption.label}</span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  className={`w-4 h-4 text-[#007A3D] shrink-0 transition-transform duration-200 ${
+                    gateOpen ? "rotate-180" : ""
+                  }`}
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+
+              {gateOpen && (
+                <div
+                  role="listbox"
+                  aria-label={isEn ? "Select gate" : "প্রবেশদ্বার নির্বাচন"}
+                  className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-2xl bg-white border border-[#008E48]/25 shadow-[0_14px_34px_rgba(0,122,61,0.16)] p-1.5 space-y-1 animate-fadeIn"
+                >
+                  {gateOptions.map((opt) => {
+                    const selected = opt.id === gateId;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => {
+                          setGateId(opt.id);
+                          setGateOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                          selected
+                            ? "bg-gradient-to-r from-[#008E48] to-[#006648] text-white"
+                            : "text-[#0F2920] hover:bg-[#E8F6EE] hover:text-[#006648]"
+                        }`}
+                      >
+                        <span className="truncate">{opt.label}</span>
+                        {selected && (
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            className="w-4 h-4 shrink-0"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
@@ -688,6 +950,88 @@ function CheckInContent() {
             </button>
           </div>
         </div>
+        {/* Operator Login Modal */}
+        {authModalOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEn ? "Gate Operator Sign In" : "গেট অপারেটর লগইন"}
+            className="fixed inset-0 z-50 bg-[#041711]/55 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#008E48]/20 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 className="text-lg font-bold text-[#0F2920]">
+                  {isEn ? "Gate Operator Sign In" : "গেট অপারেটর লগইন"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(false)}
+                  className="text-slate-400 hover:text-slate-700 text-lg px-2 py-1 rounded-lg cursor-pointer"
+                  aria-label="Close"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {loginError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700">
+                  {loginError}
+                </div>
+              )}
+
+              <form onSubmit={handleOperatorLogin} className="space-y-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isEn ? "Email Address" : "ইমেইল ঠিকানা"}
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="volunteer@assunnah.org"
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:ring-2 focus:ring-[#008E48]/20 focus:border-[#008E48] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isEn ? "Password" : "পাসওয়ার্ড"}
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:ring-2 focus:ring-[#008E48]/20 focus:border-[#008E48] outline-none"
+                  />
+                </div>
+                <div className="flex gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(false)}
+                    className="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    {isEn ? "Cancel" : "বাতিল"}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loginLoading}
+                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#008E48] to-[#006648] text-white text-xs font-bold shadow-xs disabled:opacity-50 cursor-pointer"
+                  >
+                    {loginLoading
+                      ? isEn
+                        ? "Signing In..."
+                        : "যাচাই হচ্ছে..."
+                      : isEn
+                        ? "Sign In"
+                        : "লগইন করুন"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
       </div>
     </div>

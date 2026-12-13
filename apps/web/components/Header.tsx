@@ -195,7 +195,7 @@ export default function Header({
       }`}
     >
       {/* Subtle Translucent Light Frosted Glass Bar matching Official As-Sunnah Header */}
-      <div className="w-full bg-white/95 supports-[backdrop-filter]:bg-white/88 backdrop-blur-sm border-b border-emerald-950/10 px-4 sm:px-6 lg:px-8 py-3 shadow-[0_4px_20px_-6px_rgba(0,46,41,0.10)]">
+      <div className="w-full bg-white/95 md:supports-[backdrop-filter]:bg-white/88 backdrop-blur-sm border-b border-emerald-950/10 px-4 sm:px-6 lg:px-8 py-3 shadow-[0_4px_20px_-6px_rgba(0,46,41,0.10)]">
         <div className="mx-auto w-full max-w-7xl flex items-center justify-between gap-4">
           {/* 1. Left: Official As-Sunnah Logo */}
           <Link

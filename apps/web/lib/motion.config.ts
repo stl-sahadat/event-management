@@ -71,8 +71,8 @@ export function isMotionAllowed(): boolean {
       return false;
     }
 
-    // 5. Constrained hardware memory (RAM <= 1GB)
-    if (nav.deviceMemory !== undefined && nav.deviceMemory <= 1) {
+    // 5. Constrained hardware memory (RAM <= 2GB) -> instant crisp UI with zero lag
+    if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) {
       return false;
     }
   } catch {

@@ -5,7 +5,15 @@
 // Key Features: Trainer bio & contacts, multi-device management, step-up verification, 48px touch targets
 
 import React, { useState, useEffect, useCallback } from "react";
-import { traineeFetch } from "../../../../lib/trainee-auth";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  traineeFetch,
+  clearSession,
+  getCachedProfile,
+} from "../../../../lib/trainee-auth";
+import { getCachedDashboardData } from "../../../../lib/offline-storage";
+import { toBengaliDigits } from "@/lib/date-utils";
 
 interface Trainer {
   id: string;
@@ -39,25 +47,43 @@ interface DeviceSession {
   isCurrent: boolean;
 }
 
+type GeoField = string | { nameBn?: string; name?: string } | null | undefined;
+
 interface ProfileData {
   id: string;
   name: string;
   mobile: string;
   email?: string;
-  category: string;
-  status: string;
-  total_points: number;
-  division?: { nameBn?: string; name?: string };
-  district?: { nameBn?: string; name?: string };
-  upazila?: { nameBn?: string; name?: string };
-  union?: { nameBn?: string; name?: string };
-  createdAt: string;
+  category?: string;
+  status?: string;
+  imam_role?: string;
+  is_verified_imam?: boolean;
+  total_points?: number;
+  totalPoints?: number;
+  division?: GeoField;
+  district?: GeoField;
+  upazila?: GeoField;
+  union?: GeoField;
+  createdAt?: string;
+}
+
+function readGeoName(val: GeoField): string | null {
+  if (!val) return null;
+  if (typeof val === "string") return val.trim() || null;
+  return val.nameBn || val.name || null;
 }
 
 export default function TraineeProfilePage() {
-  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const router = useRouter();
+  const [profile, setProfile] = useState<ProfileData | null>(() => {
+    const cached = getCachedProfile<ProfileData>();
+    return cached || null;
+  });
   const [trainings, setTrainings] = useState<Training[]>([]);
   const [devices, setDevices] = useState<DeviceSession[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
+  const [confirmRevokeAll, setConfirmRevokeAll] = useState<boolean>(false);
 
   // Mobile Change Modal State
   const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
@@ -75,32 +101,79 @@ export default function TraineeProfilePage() {
 
   const fetchData = useCallback(() => {
     let ignore = false;
-    // 1. Fetch Profile
-    traineeFetch("/api/trainee/profile")
-      .then((profRes) => (profRes.ok ? profRes.json() : null))
-      .then((data) => {
-        if (!ignore && data) {
-          setProfile(data.profile);
-          if (data.trainings) setTrainings(data.trainings);
+
+    // Warm instantly from IndexedDB dashboard cache if available
+    getCachedDashboardData<{
+      profile?: ProfileData;
+      trainings?: Training[];
+    }>()
+      .then((cached) => {
+        if (ignore || !cached) return;
+        if (cached.profile) {
+          setProfile((prev) => prev || cached.profile!);
+        }
+        if (Array.isArray(cached.trainings) && cached.trainings.length > 0) {
+          setTrainings((prev) => (prev.length > 0 ? prev : cached.trainings!));
         }
       })
       .catch(() => {});
 
+    // 1. Fetch Profile (and fallback to /api/trainee/dashboard if profile endpoint misses fields)
+    const p1 = traineeFetch("/api/trainee/profile", { cache: "no-store" })
+      .then((profRes) => (profRes.ok ? profRes.json() : null))
+      .then((data) => {
+        if (!ignore && data?.profile) {
+          setProfile(data.profile);
+          if (Array.isArray(data.trainings) && data.trainings.length > 0) {
+            setTrainings(data.trainings);
+          }
+          return true;
+        }
+        return false;
+      })
+      .catch(() => false);
+
     // 2. Fetch Trainings
-    traineeFetch("/api/trainee/trainings")
+    const p2 = traineeFetch("/api/trainee/trainings", { cache: "no-store" })
       .then((trainRes) => (trainRes.ok ? trainRes.json() : null))
       .then((tData) => {
-        if (!ignore && tData?.trainings) setTrainings(tData.trainings);
+        if (!ignore && Array.isArray(tData?.trainings)) {
+          setTrainings(tData.trainings);
+        }
       })
       .catch(() => {});
 
     // 3. Fetch Devices
-    traineeFetch("/api/trainee/devices")
+    const p3 = traineeFetch("/api/trainee/devices", { cache: "no-store" })
       .then((devRes) => (devRes.ok ? devRes.json() : null))
       .then((dData) => {
-        if (!ignore && dData) setDevices(dData.devices || []);
+        if (!ignore && Array.isArray(dData?.devices)) {
+          setDevices(dData.devices);
+        }
       })
       .catch(() => {});
+
+    Promise.all([p1, p2, p3]).then(([profOk]) => {
+      if (ignore) return;
+      if (!profOk) {
+        traineeFetch("/api/trainee/dashboard", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((dash) => {
+            if (!ignore && dash?.profile) {
+              setProfile(dash.profile);
+              if (Array.isArray(dash.trainings) && dash.trainings.length > 0) {
+                setTrainings(dash.trainings);
+              }
+            }
+          })
+          .catch(() => {})
+          .finally(() => {
+            if (!ignore) setLoading(false);
+          });
+      } else {
+        setLoading(false);
+      }
+    });
 
     return () => {
       ignore = true;
@@ -112,8 +185,16 @@ export default function TraineeProfilePage() {
     return cleanup;
   }, [fetchData]);
 
+  const handleLogout = async () => {
+    try {
+      await traineeFetch("/api/trainee/logout", { method: "POST" });
+    } catch {}
+    clearSession();
+    router.push("/trainee/login");
+  };
+
   const handleRevokeDevice = async (id: string) => {
-    if (!confirm("আপনি কি এই ডিভাইসটি সাইন আউট করতে চান?")) return;
+    setConfirmRevokeId(null);
     try {
       const res = await traineeFetch(`/api/trainee/devices/${id}`, {
         method: "DELETE",
@@ -125,7 +206,7 @@ export default function TraineeProfilePage() {
   };
 
   const handleRevokeAllOtherDevices = async () => {
-    if (!confirm("অন্যান্য সকল ডিভাইস থেকে সাইন আউট করতে চান?")) return;
+    setConfirmRevokeAll(false);
     try {
       const res = await traineeFetch("/api/trainee/devices/revoke-all", {
         method: "POST",
@@ -208,254 +289,368 @@ export default function TraineeProfilePage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "যাচাইকরণ ব্যর্থ হয়েছে।");
 
-      alert("মোবাইল নম্বর সফলভাবে পরিবর্তিত হয়েছে!");
-      setIsMobileModalOpen(false);
+      setMobileMsg("মোবাইল নম্বর সফলভাবে পরিবর্তিত হয়েছে!");
+      setTimeout(() => setIsMobileModalOpen(false), 900);
       fetchData();
     } catch (e: unknown) {
       setMobileErr(e instanceof Error ? e.message : "যাচাইকরণ ব্যর্থ হয়েছে।");
     }
   };
 
+  const addressText =
+    [
+      readGeoName(profile?.union),
+      readGeoName(profile?.upazila),
+      readGeoName(profile?.district),
+      readGeoName(profile?.division),
+    ]
+      .filter(Boolean)
+      .join(", ") || "ঢাকা";
+
+  const categoryLabel =
+    profile?.category === "STAFF"
+      ? "স্টাফ / সমন্বয়ক"
+      : profile?.imam_role
+        ? profile.imam_role
+        : profile?.category === "IMAM"
+          ? "ইমাম ও খতীব"
+          : "প্রশিক্ষণার্থী";
+
+  const totalPoints = profile?.total_points ?? profile?.totalPoints ?? 0;
+
   return (
-    <div className="space-y-6">
-      {/* Page Title */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">
-          প্রোফাইল ও প্রশিক্ষণ বিবরণ
-        </h1>
-        <p className="text-sm text-gray-600">
-          ব্যক্তিগত তথ্য, ব্যাচ ও প্রশিক্ষক পরিচিতি
-        </p>
-      </div>
-
-      {/* 1. Personal Information Card */}
-      <section className="bg-white border border-slate-200/45 rounded-3xl p-5 sm:p-6 shadow-[0_0_26px_rgba(0,122,61,0.085)]">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 border-b border-gray-100 pb-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center font-bold text-2xl shadow-xs">
-              {profile?.name ? profile.name.charAt(0) : "ট্রা"}
-            </div>
-            <div>
-              <h2 className="font-bold text-gray-900 text-lg">
-                {profile?.name || "সম্মানিত ট্রেইনি"}
-              </h2>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-primary">
-                {profile?.status === "ACTIVE"
-                  ? "সক্রিয় ট্রেইনি"
-                  : profile?.status === "INACTIVE"
-                    ? "নিষ্ক্রিয়"
-                    : "সক্রিয়"}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                setIsMobileModalOpen(true);
-                setMobileStep("STEP_UP");
-                setMobileMsg(null);
-                setMobileErr(null);
-                handleSendStepUpOtp();
-              }}
-              className="bg-emerald-50 hover:bg-emerald-100 text-primary border border-emerald-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold min-h-[44px] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-            >
-              মোবাইল নম্বর পরিবর্তন
-            </button>
-          </div>
+    <div className="space-y-6 select-text [-webkit-tap-highlight-color:transparent]">
+      {/* Page Header & Quick Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#0F2920] mb-1">
+            প্রোফাইল ও প্রশিক্ষণ বিবরণ
+          </h1>
+          <p className="text-sm text-slate-600">
+            ব্যক্তিগত তথ্য, নিবন্ধিত ব্যাচ ও নিরাপদ অ্যাকাউন্ট পরিচালনা
+          </p>
         </div>
 
-        {/* Profile Details Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <div className="p-3 bg-gray-50 rounded-xl">
-            <span className="text-xs text-gray-500 block">মোবাইল নম্বর</span>
-            <span className="font-bold text-gray-900">
-              {profile?.mobile || "প্রযোজ্য নয়"}
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-950/15 bg-white hover:bg-[#F4F8F6] text-xs sm:text-sm font-semibold text-[#0F2920] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008E48]"
+          >
+            <svg className="w-4 h-4 text-[#007A3D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+            <span>মূল ওয়েবসাইট</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-xs sm:text-sm font-bold text-[#B91C1C] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span>লগআউট</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 1. Executive Identity Card */}
+      <section className="overflow-hidden bg-white border border-slate-200/60 rounded-3xl shadow-[0_6px_28px_rgba(0,122,61,0.08)]">
+        {/* Emerald Identity Banner */}
+        <div className="bg-gradient-to-br from-[#02382B] via-[#044736] to-[#022A20] px-5 sm:px-7 py-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#008E48] to-[#005C2E] border-2 border-[#F2B84B]/60 text-white flex items-center justify-center font-bold text-2xl shrink-0 shadow-md">
+              {profile?.name ? profile.name.charAt(0) : "আ"}
+            </div>
+            <div className="min-w-0">
+              {loading && !profile ? (
+                <div className="space-y-2">
+                  <div className="h-5 w-40 rounded-md bg-white/20 animate-pulse" />
+                  <div className="h-3.5 w-28 rounded-md bg-white/15 animate-pulse" />
+                </div>
+              ) : (
+                <>
+                  <h2 className="font-bold !text-white text-lg sm:text-xl truncate">
+                    {profile?.name || "সম্মানিত ট্রেইনি"}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E2F5EB]/15 text-[#A7F3D0] border border-[#A7F3D0]/30">
+                      {profile?.status === "INACTIVE"
+                        ? "নিষ্ক্রিয়"
+                        : profile?.is_verified_imam
+                          ? "যাচাইকৃত সক্রিয় ইমাম"
+                          : "সক্রিয় ট্রেইনি"}
+                    </span>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF7EC]/15 text-[#FDE68A] border border-[#FDE68A]/30">
+                      মোট পয়েন্ট: {toBengaliDigits(totalPoints)}
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileModalOpen(true);
+              setMobileStep("STEP_UP");
+              setMobileMsg(null);
+              setMobileErr(null);
+              handleSendStepUpOtp();
+            }}
+            className="self-start sm:self-auto bg-white/12 hover:bg-white/20 text-white border border-white/25 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold min-h-[42px] transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FEF08A]"
+          >
+            মোবাইল নম্বর পরিবর্তন
+          </button>
+        </div>
+
+        {/* Clean Non-Jumping Information Grid */}
+        <div className="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+          <div className="p-4 bg-[#F7FAF8] border border-slate-200/60 rounded-2xl">
+            <span className="text-xs font-medium text-slate-500 block mb-1">
+              মোবাইল নম্বর
+            </span>
+            <span className="font-bold text-[#0F2920] font-mono text-[15px] tracking-wide">
+              {profile?.mobile || "তথ্য হালনাগাদ হচ্ছে..."}
             </span>
           </div>
 
-          <div className="p-3 bg-gray-50 rounded-xl">
-            <span className="text-xs text-gray-500 block">ইমেইল ঠিকানা</span>
-            <span className="font-bold text-gray-900">
+          <div className="p-4 bg-[#F7FAF8] border border-slate-200/60 rounded-2xl">
+            <span className="text-xs font-medium text-slate-500 block mb-1">
+              ইমেইল ঠিকানা
+            </span>
+            <span className="font-bold text-[#0F2920] break-all">
               {profile?.email || "সংযুক্ত নেই"}
             </span>
           </div>
 
-          <div className="p-3 bg-gray-50 rounded-xl">
-            <span className="text-xs text-gray-500 block">
-              ঠিকানা / এলাকা (বিভাগ, জেলা, উপজেলা, ইউনিয়ন)
+          <div className="p-4 bg-[#F7FAF8] border border-slate-200/60 rounded-2xl">
+            <span className="text-xs font-medium text-slate-500 block mb-1">
+              ঠিকানা / এলাকা
             </span>
-            <span className="font-bold text-gray-900">
-              {[
-                profile?.union?.nameBn || profile?.union?.name,
-                profile?.upazila?.nameBn || profile?.upazila?.name,
-                profile?.district?.nameBn || profile?.district?.name,
-                profile?.division?.nameBn || profile?.division?.name,
-              ]
-                .filter(Boolean)
-                .join(", ") || "ঢাকা"}
-            </span>
+            <span className="font-bold text-[#0F2920]">{addressText}</span>
           </div>
 
-          <div className="p-3 bg-gray-50 rounded-xl">
-            <span className="text-xs text-gray-500 block">ক্যাটাগরি</span>
-            <span className="font-bold text-gray-900">
-              {profile?.category === "STAFF" ? "স্টাফ" : "প্রশিক্ষণার্থী"}
+          <div className="p-4 bg-[#F7FAF8] border border-slate-200/60 rounded-2xl">
+            <span className="text-xs font-medium text-slate-500 block mb-1">
+              পদবি ও ক্যাটাগরি
             </span>
+            <span className="font-bold text-[#0F2920]">{categoryLabel}</span>
           </div>
         </div>
       </section>
 
       {/* 2. Enrolled Trainings with Assigned Trainer Info */}
-      <section className="bg-white border border-slate-200/45 rounded-3xl p-5 sm:p-6 shadow-[0_0_26px_rgba(0,122,61,0.085)]">
+      <section className="bg-white border border-slate-200/60 rounded-3xl p-5 sm:p-6 shadow-[0_6px_28px_rgba(0,122,61,0.06)]">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="font-bold text-gray-900 text-lg">
+            <h2 className="font-bold text-[#0F2920] text-lg">
               নিবন্ধিত প্রশিক্ষণ ও প্রশিক্ষকবৃন্দ
             </h2>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               আপনার বর্তমান ব্যাচ ও দায়িত্বপ্রাপ্ত উস্তাদগণ
             </p>
           </div>
         </div>
 
-        <div className="space-y-5">
-          {trainings.map((t) => (
-            <div
-              key={t.id}
-              className="border border-slate-200/60 rounded-2xl p-4 sm:p-5 hover:border-emerald-300 transition-colors bg-[#F7FAF8]/65"
-            >
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-bold bg-primary text-white px-2.5 py-0.5 rounded-full">
-                      {t.batchName}
-                    </span>
-                    <span className="text-xs font-semibold text-gray-500">
-                      {t.status}
+        {trainings.length === 0 ? (
+          <div className="rounded-2xl bg-[#F7FAF8] border border-slate-200/60 p-6 text-center text-sm text-slate-500">
+            {loading
+              ? "প্রশিক্ষণের তথ্য লোড হচ্ছে..."
+              : "বর্তমানে কোনো নিবন্ধিত প্রশিক্ষণ তালিকাভুক্ত নেই।"}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {trainings.map((t) => (
+              <div
+                key={t.id}
+                className="border border-slate-200/70 rounded-2xl p-4 sm:p-5 bg-[#F9FCFA]"
+              >
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="text-xs font-bold bg-[#007A3D] text-white px-2.5 py-0.5 rounded-full">
+                        {t.batchName}
+                      </span>
+                      <span className="text-xs font-semibold text-slate-600">
+                        {t.status}
+                      </span>
+                    </div>
+                    <h3 className="font-bold text-[#0F2920] text-base sm:text-lg leading-snug">
+                      {t.title}
+                    </h3>
+                  </div>
+
+                  <div className="sm:text-right">
+                    <span className="text-xs text-slate-500 block">অগ্রগতি</span>
+                    <span className="text-sm font-bold text-[#007A3D]">
+                      {toBengaliDigits(t.progress)}% সম্পন্ন
                     </span>
                   </div>
-                  <h3 className="font-bold text-gray-900 text-base sm:text-lg">
-                    {t.title}
-                  </h3>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-xs text-gray-500 block">অগ্রগতি</span>
-                  <span className="text-sm font-bold text-primary">
-                    {t.progress}% সম্পন্ন
-                  </span>
+                {/* Progress Bar */}
+                <div className="w-full bg-emerald-950/10 rounded-full h-2.5 mb-4 overflow-hidden">
+                  <div
+                    className="bg-gradient-to-r from-[#008E48] to-[#10B981] h-2.5 rounded-full transition-all duration-500"
+                    style={{ width: `${t.progress}%` }}
+                  />
                 </div>
-              </div>
 
-              {/* Progress Bar */}
-              <div className="w-full bg-gray-100 rounded-full h-2.5 mb-4 overflow-hidden">
-                <div
-                  className="bg-primary h-2.5 rounded-full transition-all duration-500"
-                  style={{ width: `${t.progress}%` }}
-                ></div>
-              </div>
+                <div className="text-xs sm:text-sm text-slate-600 mb-4 space-y-1">
+                  <p>ভেন্যু: {t.venue}</p>
+                  <p>সূচি: {t.schedule}</p>
+                </div>
 
-              <div className="text-xs sm:text-sm text-gray-600 mb-4 space-y-1">
-                <p>ভেন্যু: {t.venue}</p>
-                <p>সূচি: {t.schedule}</p>
-              </div>
-
-              {/* Assigned Trainers Section */}
-              <div className="mt-4 pt-4 border-t border-gray-100">
-                <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">
-                  দায়িত্বপ্রাপ্ত প্রশিক্ষকবৃন্দ
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {t.trainers.map((tr) => (
-                    <div
-                      key={tr.id}
-                      className="flex items-start gap-3 p-3 rounded-xl bg-surface-subtle border border-border"
-                    >
-                      <div className="w-10 h-10 rounded-full bg-emerald-100 text-primary flex items-center justify-center font-bold text-base shrink-0">
-                        {tr.name.charAt(0)}
-                      </div>
-                      <div>
-                        <h5 className="font-bold text-gray-900 text-sm">
-                          {tr.name}
-                        </h5>
-                        <p className="text-xs text-gray-600 leading-tight mb-1">
-                          {tr.bio}
-                        </p>
-                        {tr.contact && (
-                          <span className="text-[11px] text-primary font-medium block">
-                            {tr.contact}
-                          </span>
-                        )}
-                      </div>
+                {/* Assigned Trainers Section */}
+                {Array.isArray(t.trainers) && t.trainers.length > 0 && (
+                  <div className="mt-4 pt-4 border-t border-slate-200/70">
+                    <h4 className="text-xs font-bold text-slate-500 mb-3">
+                      দায়িত্বপ্রাপ্ত প্রশিক্ষকবৃন্দ
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {t.trainers.map((tr) => (
+                        <div
+                          key={tr.id}
+                          className="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200/60"
+                        >
+                          <div className="w-10 h-10 rounded-full bg-[#E2F5EB] text-[#006648] flex items-center justify-center font-bold text-base shrink-0">
+                            {tr.name.charAt(0)}
+                          </div>
+                          <div>
+                            <h5 className="font-bold text-[#0F2920] text-sm">
+                              {tr.name}
+                            </h5>
+                            <p className="text-xs text-slate-600 leading-tight mt-0.5 mb-1">
+                              {tr.bio}
+                            </p>
+                            {tr.contact && (
+                              <span className="text-[11px] text-[#007A3D] font-medium block">
+                                {tr.contact}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 3. Active Device Sessions */}
-      <section className="bg-white border border-slate-200/45 rounded-3xl p-5 sm:p-6 shadow-[0_0_26px_rgba(0,122,61,0.085)]">
+      <section className="bg-white border border-slate-200/60 rounded-3xl p-5 sm:p-6 shadow-[0_6px_28px_rgba(0,122,61,0.06)]">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
           <div>
-            <h2 className="font-bold text-gray-900 text-lg">
+            <h2 className="font-bold text-[#0F2920] text-lg">
               নিরাপদ ডিভাইস সেশন
             </h2>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               আপনার অ্যাকাউন্টে যুক্ত থাকা সক্রিয় ফোন ও কম্পিউটারসমূহ
             </p>
           </div>
           {devices.length > 1 && (
-            <button
-              onClick={handleRevokeAllOtherDevices}
-              className="text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-bold px-3 py-2 rounded-lg min-h-[40px] cursor-pointer"
-            >
-              অন্যান্য সব ডিভাইস থেকে সাইন আউট করুন
-            </button>
+            confirmRevokeAll ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleRevokeAllOtherDevices}
+                  className="text-white bg-rose-600 hover:bg-rose-700 text-xs font-bold px-3 py-2 rounded-lg min-h-[38px] cursor-pointer"
+                >
+                  নিশ্চিত করুন
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmRevokeAll(false)}
+                  className="text-slate-700 bg-slate-100 hover:bg-slate-200 text-xs font-semibold px-3 py-2 rounded-lg min-h-[38px] cursor-pointer"
+                >
+                  বাতিল
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmRevokeAll(true)}
+                className="text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-bold px-3 py-2 rounded-lg min-h-[40px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              >
+                অন্যান্য সব ডিভাইস থেকে সাইন আউট করুন
+              </button>
+            )
           )}
         </div>
 
         <div className="space-y-3">
-          {devices.map((d) => (
-            <div
-              key={d.id}
-              className="flex items-center justify-between p-3.5 rounded-xl border border-gray-200 bg-white"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-xs font-semibold text-gray-700">
-                  {d.deviceName?.includes("Mobile") ? "Phone" : "PC"}
-                </span>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-gray-900 text-sm">
-                      {d.deviceName || "অজ্ঞাত ডিভাইস"}
-                    </span>
-                    {d.isCurrent && (
-                      <span className="bg-emerald-100 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full">
-                        এই ডিভাইস
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-xs text-gray-500 block">
-                    আইপি: {d.ipAddress} • সর্বশেষ সক্রিয়:{" "}
-                    {new Date(d.lastActive).toLocaleDateString("bn-BD")}
-                  </span>
-                </div>
-              </div>
-
-              {!d.isCurrent && (
-                <button
-                  onClick={() => handleRevokeDevice(d.id)}
-                  className="text-xs text-red-600 hover:text-red-800 font-semibold px-2 py-1 min-h-[40px] cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none rounded"
-                >
-                  সাইন আউট
-                </button>
-              )}
+          {devices.length === 0 ? (
+            <div className="p-4 rounded-2xl bg-[#F7FAF8] border border-slate-200/60 text-xs text-slate-500">
+              বর্তমান ব্রাউজার সেশন সক্রিয় রয়েছে।
             </div>
-          ))}
+          ) : (
+            devices.map((d) => (
+              <div
+                key={d.id}
+                className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200/60 bg-[#F9FCFA]"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-[#E8F6EE] text-[#006648] flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="7" y="2.5" width="10" height="19" rx="2" />
+                      <path d="M11 18.5h2" />
+                    </svg>
+                  </span>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-[#0F2920] text-sm">
+                        {d.deviceName || "অজ্ঞাত ডিভাইস"}
+                      </span>
+                      {d.isCurrent && (
+                        <span className="bg-[#E2F5EB] text-[#006648] text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                          এই ডিভাইস
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-slate-500 block mt-0.5">
+                      {d.ipAddress} · সর্বশেষ সক্রিয়:{" "}
+                      {new Date(d.lastActive).toLocaleDateString("bn-BD")}
+                    </span>
+                  </div>
+                </div>
+
+                {!d.isCurrent && (
+                  confirmRevokeId === d.id ? (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleRevokeDevice(d.id)}
+                        className="text-xs text-white bg-rose-600 hover:bg-rose-700 font-bold px-2.5 py-1.5 rounded-lg cursor-pointer"
+                      >
+                        নিশ্চিত
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmRevokeId(null)}
+                        className="text-xs text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg cursor-pointer"
+                      >
+                        বাতিল
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmRevokeId(d.id)}
+                      className="text-xs text-rose-600 hover:text-rose-800 font-semibold px-2.5 py-1.5 min-h-[38px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded-lg"
+                    >
+                      সাইন আউট
+                    </button>
+                  )
+                )}
+              </div>
+            ))
+          )}
         </div>
       </section>
 

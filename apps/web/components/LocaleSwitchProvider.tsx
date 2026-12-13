@@ -112,7 +112,9 @@ export function LocaleSwitchProvider({
       <NextIntlClientProvider
         locale={activeLocale}
         timeZone="Asia/Dhaka"
-        messages={messagesByLocale[activeLocale]}
+        messages={
+          messagesByLocale[activeLocale] ?? messagesByLocale[initialLocale]
+        }
       >
         {children}
       </NextIntlClientProvider>

@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect } from "react";
 import { traineeFetch } from "../../../../lib/trainee-auth";
+import { toBengaliDigits } from "@/lib/date-utils";
 
 interface UpcomingClass {
   id: string;
@@ -70,12 +71,31 @@ export default function TraineeClassesPage() {
   >("UPCOMING");
 
   useEffect(() => {
-    traineeFetch("/api/trainee/classes")
+    traineeFetch("/api/trainee/classes", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((live) => {
-        if (live && live.upcomingClasses) {
-          setData(live);
-        }
+        if (!live) return;
+        setData({
+          upcomingClasses: Array.isArray(live.upcomingClasses)
+            ? live.upcomingClasses
+            : Array.isArray(live.upcoming)
+              ? live.upcoming
+              : [],
+          recordedClasses: Array.isArray(live.recordedClasses)
+            ? live.recordedClasses
+            : Array.isArray(live.recorded)
+              ? live.recorded
+              : [],
+          attendance: {
+            totalClasses: live.attendance?.totalClasses ?? 0,
+            attendedCount: live.attendance?.attendedCount ?? 0,
+            attendanceRate:
+              live.attendance?.attendanceRate ?? live.attendanceRate ?? 0,
+            logs: Array.isArray(live.attendance?.logs)
+              ? live.attendance.logs
+              : [],
+          },
+        });
       })
       .catch(() => {});
   }, []);
@@ -92,40 +112,56 @@ export default function TraineeClassesPage() {
         </p>
       </div>
 
-      {/* Navigation Tabs (Soft 4-Corner Segmented Tab Rail) */}
-      <div className="flex gap-1.5 bg-[#F4F8F6] p-1.5 rounded-2xl border border-slate-200/55 shadow-[0_0_20px_rgba(0,122,61,0.05)]">
+      {/* Navigation Tabs (Non-wrapping Horizontal Segmented Rail on Mobile & Desktop) */}
+      <div
+        role="tablist"
+        aria-label="ক্লাস ও উপস্থিতি"
+        className="flex items-center gap-1.5 bg-[#F4F8F6] p-1.5 rounded-2xl border border-slate-200/55 shadow-[0_0_20px_rgba(0,122,61,0.05)] overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x"
+      >
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "UPCOMING"}
           onClick={() => setActiveTab("UPCOMING")}
-          className={`flex-1 py-3 text-xs sm:text-sm font-bold rounded-xl transition-all min-h-[48px] flex items-center justify-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#008E48] focus-visible:outline-none ${
+          className={`shrink-0 flex-1 whitespace-nowrap px-2.5 sm:px-4 py-2.5 text-[11.5px] sm:text-sm font-bold rounded-xl transition-colors min-h-[42px] flex items-center justify-center gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008E48] [-webkit-tap-highlight-color:transparent] ${
             activeTab === "UPCOMING"
-              ? "bg-gradient-to-r from-[#008E48] to-[#006648] text-white shadow-[0_4px_14px_rgba(0,122,61,0.25)]"
+              ? "bg-gradient-to-r from-[#008E48] to-[#006648] text-white shadow-[0_4px_14px_rgba(0,122,61,0.22)]"
               : "text-[#0F2920]/80 hover:bg-white hover:text-[#006648]"
           }`}
         >
-          <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse inline-block"></span>
-          <span>আসন্ন ও লাইভ ক্লাস ({data.upcomingClasses.length})</span>
+          <span>
+            আসন্ন ও লাইভ ({toBengaliDigits(data.upcomingClasses.length)})
+          </span>
         </button>
 
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "RECORDED"}
           onClick={() => setActiveTab("RECORDED")}
-          className={`flex-1 py-3 text-xs sm:text-sm font-bold rounded-xl transition-all min-h-[48px] flex items-center justify-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#008E48] focus-visible:outline-none ${
+          className={`shrink-0 flex-1 whitespace-nowrap px-2.5 sm:px-4 py-2.5 text-[11.5px] sm:text-sm font-bold rounded-xl transition-colors min-h-[42px] flex items-center justify-center gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008E48] [-webkit-tap-highlight-color:transparent] ${
             activeTab === "RECORDED"
-              ? "bg-gradient-to-r from-[#008E48] to-[#006648] text-white shadow-[0_4px_14px_rgba(0,122,61,0.25)]"
+              ? "bg-gradient-to-r from-[#008E48] to-[#006648] text-white shadow-[0_4px_14px_rgba(0,122,61,0.22)]"
               : "text-[#0F2920]/80 hover:bg-white hover:text-[#006648]"
           }`}
         >
-          <span>রেকর্ডকৃত ক্লাস ({data.recordedClasses.length})</span>
+          <span>
+            রেকর্ডকৃত ({toBengaliDigits(data.recordedClasses.length)})
+          </span>
         </button>
 
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "ATTENDANCE"}
           onClick={() => setActiveTab("ATTENDANCE")}
-          className={`flex-1 py-3 text-xs sm:text-sm font-bold rounded-xl transition-all min-h-[48px] flex items-center justify-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#008E48] focus-visible:outline-none ${
+          className={`shrink-0 flex-1 whitespace-nowrap px-2.5 sm:px-4 py-2.5 text-[11.5px] sm:text-sm font-bold rounded-xl transition-colors min-h-[42px] flex items-center justify-center gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008E48] [-webkit-tap-highlight-color:transparent] ${
             activeTab === "ATTENDANCE"
-              ? "bg-gradient-to-r from-[#008E48] to-[#006648] text-white shadow-[0_4px_14px_rgba(0,122,61,0.25)]"
+              ? "bg-gradient-to-r from-[#008E48] to-[#006648] text-white shadow-[0_4px_14px_rgba(0,122,61,0.22)]"
               : "text-[#0F2920]/80 hover:bg-white hover:text-[#006648]"
           }`}
         >
-          <span>উপস্থিতি ({data.attendance.attendanceRate}%)</span>
+          <span>উপস্থিতি ({toBengaliDigits(data.attendance.attendanceRate)}%)</span>
         </button>
       </div>
 
