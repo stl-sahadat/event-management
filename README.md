@@ -18,7 +18,7 @@ Enterprise-grade, Bangla-first event, training workshop, khutbah library, audito
 
 ## Key Architectural Highlights
 
-1. **Multilingual Public Portal (Bangla, English, Arabic):** Clean root URLs (`/`, `/events`, `/gallery`, `/blog`, `/notice`, `/resources`, `/about`, `/contact`) plus `/en/*` and `/ar/*` localized routing with self-hosted Bangla and UI fonts (`SolaimanLipi`, `Kalpurush`, `Plus Jakarta Sans`, `Poppins`).
+1. **Multilingual Public Portal (Bangla, English, Arabic):** Clean root URLs (`/`, `/events`, `/gallery`, `/blog`, `/notice`, `/resources`, `/about`, `/contact`) plus `/en/*` and `/ar/*` localized routing with self-hosted Bangla, English, and Arabic fonts (`Noto Sans Bengali`, `Bornomala`, `Hind Siliguri`, `Noto Serif`, `UbuntuSans`, `PublicSans`, `Amiri`).
 2. **Event & Circular Lifecycle Management:** Upcoming events calendar (Gregorian and Hijri), past training archive, online application forms with status tracking, and auditorium QR pass check-in (`/check-in`).
 3. **Trainee & Administrative Portals:** Passwordless trainee onboarding via OTP and 128-bit CSPRNG smart magic links (`/trainee/*`, `/magic/*`), alongside role-gated administration (`/admin/*`) with TOTP two-factor authentication.
 4. **Media Gallery & Digital Khutbah Library:** Categorized photo albums, inline + theater YouTube video playback, 10-item incremental pagination, and searchable PDF khutbah/resource library (`/resources`).
@@ -81,6 +81,10 @@ npx ts-node prisma/seed.ts
 # 5. Start API (port 3005) and Web (port 3004)
 npm run dev
 ```
+
+### Live Cloudflare Edge Endpoints
+- **Web Application:** `https://as-sunnah-foundation.on-page-demo-ecommerce-website-01.workers.dev`
+- **Edge API Worker:** `https://as-sunnah-event-api.on-page-demo-ecommerce-website-01.workers.dev`
 
 ### Verification & Edge Deployment
 ```bash
