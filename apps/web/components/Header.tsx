@@ -184,7 +184,8 @@ export default function Header({
   }
 
   return (
-    <header
+    <>
+      <header
       className={`${
         hasTopBannerBackdrop
           ? "fixed top-0 left-0 right-0"
@@ -366,7 +367,7 @@ export default function Header({
             </div>
             <Link
               href={`${localePrefix}/trainee/login`}
-              className="inline-flex items-center justify-center size-9 rounded-xl bg-amber-100/80 hover:bg-amber-100 text-amber-900 border border-amber-300/50 transition-colors active:scale-95 cursor-pointer shadow-2xs"
+              className="hidden sm:inline-flex items-center justify-center size-9 rounded-xl bg-amber-100/80 hover:bg-amber-100 text-amber-900 border border-amber-300/50 transition-colors active:scale-95 cursor-pointer shadow-2xs"
               aria-label={isEn ? "Trainee Login" : "প্রশিক্ষণার্থী লগইন"}
               title={isEn ? "Trainee Login" : "প্রশিক্ষণার্থী লগইন"}
             >
@@ -432,13 +433,66 @@ export default function Header({
           </div>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Floating Dropdown Card */}
+      {/* Mobile Left Slide-Over Navigation Drawer matching Official As-Sunnah Mobile Design */}
       {open && (
-        <div className="lg:hidden mt-1 mx-auto w-full px-3 sm:px-6">
-          <div className="rounded-2xl bg-white border border-sand/90 shadow-2xl p-5 space-y-2 max-h-[80vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-[70] lg:hidden flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isEn ? "Mobile navigation drawer" : "মোবাইল নেভিগেশন মেনু"}
+        >
+          {/* Dimmed Backdrop */}
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 bg-black/50 backdrop-blur-[1.5px] transition-opacity"
+          />
+
+          {/* Left Slide-Over Panel */}
+          <aside
+            className={`relative z-10 h-[100dvh] w-[82%] max-w-[330px] bg-white shadow-2xl flex flex-col justify-between overflow-y-auto ${
+              isAr ? "ml-auto" : "mr-auto"
+            }`}
+          >
+            {/* Top Header Row: Official Logo + Close (X) Button */}
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+              <Link
+                href={homeHref}
+                onClick={() => setOpen(false)}
+                aria-label={isEn ? "As-Sunnah Foundation Home" : "আস-সুন্নাহ ফাউন্ডেশন হোম"}
+                className="flex items-center shrink-0"
+              >
+                <AsSunnahLogo />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label={isEn ? "Close menu" : "মেনু বন্ধ করুন"}
+                className="p-2 -mr-1 rounded-xl text-slate-500 hover:text-[#0F2920] hover:bg-slate-100 active:scale-95 transition cursor-pointer"
+              >
+                <svg
+                  className="size-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Middle Vertical Links with Crisp Emerald Underline on Active Route */}
             <nav
-              className="space-y-1"
+              style={{
+                fontFamily:
+                  "'UbuntuSans', 'Noto Sans Bengali', var(--font-noto-bengali), sans-serif",
+              }}
+              className="px-6 py-4 space-y-1 flex-1 overflow-y-auto antialiased"
               aria-label={isEn ? "Mobile navigation" : "মোবাইল নেভিগেশন"}
             >
               {navLinks.map((item) => {
@@ -446,23 +500,36 @@ export default function Header({
                   item.href === homeHref
                     ? normalizedPath === "/" || normalizedPath === homeHref
                     : normalizedPath === item.href ||
-                      normalizedPath.startsWith(item.href + "/");
+                      normalizedPath.startsWith(item.href + "/") ||
+                      Boolean(
+                        item.children?.some((c) =>
+                          normalizedPath.startsWith(c.href.split("#")[0]),
+                        ),
+                      );
                 const isExpanded = mobileExpanded === item.href;
 
                 return (
                   <div key={item.href}>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <Link
                         href={item.href}
                         prefetch={false}
                         onClick={() => setOpen(false)}
-                        className={`flex-1 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                        className={`py-2.5 text-[17px] leading-6 transition-colors cursor-pointer ${
                           isActive
-                            ? "bg-sand/80 text-brand-950 font-bold border-l-4 border-lime-500 rounded-l-none"
-                            : "text-ink/85 hover:bg-sand/40 hover:text-brand-900"
+                            ? "text-[#007A3D] font-semibold"
+                            : "text-[#111C17] font-medium hover:text-[#007A3D]"
                         }`}
                       >
-                        <span>{item.label}</span>
+                        <span
+                          className={
+                            isActive
+                              ? "inline-block border-b-2 border-[#007A3D] pb-0.5"
+                              : "inline-block pb-0.5"
+                          }
+                        >
+                          {item.label}
+                        </span>
                       </Link>
                       {item.children && (
                         <button
@@ -470,7 +537,7 @@ export default function Header({
                           onClick={() =>
                             setMobileExpanded(isExpanded ? null : item.href)
                           }
-                          className="p-2.5 text-muted hover:text-brand-800"
+                          className="p-2 text-slate-400 hover:text-[#007A3D] transition-colors cursor-pointer"
                           aria-label={
                             isEn
                               ? `${item.label} submenu`
@@ -478,13 +545,13 @@ export default function Header({
                           }
                         >
                           <svg
-                            className={`size-4 transition-transform ${
-                              isExpanded ? "rotate-180" : ""
+                            className={`size-4 transition-transform duration-200 ${
+                              isExpanded ? "rotate-180 text-[#007A3D]" : ""
                             }`}
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth="2.5"
+                            strokeWidth="2.2"
                           >
                             <path d="m6 9 6 6 6-6" />
                           </svg>
@@ -492,14 +559,14 @@ export default function Header({
                       )}
                     </div>
                     {item.children && isExpanded && (
-                      <div className="ml-4 mt-1 space-y-1 border-l-2 border-lime-500/40 pl-3">
+                      <div className="ml-3 mt-1 mb-2 space-y-1 border-l-2 border-[#008E48]/25 pl-3">
                         {item.children.map((child) => (
                           <Link
                             key={child.href}
                             href={child.href}
                             prefetch={false}
                             onClick={() => setOpen(false)}
-                            className="block rounded-lg px-3 py-2 text-xs font-semibold text-ink/80 hover:bg-lime-100/60 hover:text-brand-900"
+                            className="block rounded-lg px-2.5 py-2 text-[14.5px] font-medium text-[#1F342C] hover:bg-[#E8F6EE] hover:text-[#007A3D] transition-colors"
                           >
                             {child.label}
                           </Link>
@@ -511,9 +578,10 @@ export default function Header({
               })}
             </nav>
 
-            <div className="pt-3 border-t border-sand/80 flex items-center gap-2.5">
+            {/* Bottom Action Footer: Soft-Mint Language Segmented Bar + Warm Gold Account CTA */}
+            <div className="p-5 pt-3.5 border-t border-slate-100 space-y-2.5 bg-white shrink-0">
               <div
-                className="inline-flex items-center rounded-xl bg-sand/80 p-0.5 text-xs border border-gray-200 shrink-0"
+                className="w-full grid grid-cols-3 rounded-xl border border-slate-200 bg-white p-0.5 text-[13.5px] shadow-2xs"
                 role="group"
                 aria-label={isEn ? "Language" : "ভাষা"}
               >
@@ -524,10 +592,10 @@ export default function Header({
                     setOpen(false);
                   }}
                   aria-pressed={isBn}
-                  className={`rounded-lg px-2.5 py-2 font-bold transition-colors cursor-pointer ${
+                  className={`rounded-[10px] py-2 font-semibold transition-colors cursor-pointer ${
                     isBn
-                      ? "bg-brand-600 text-white shadow-2xs"
-                      : "text-muted hover:text-brand-900"
+                      ? "bg-[#BCE2CD] text-[#0E3B25]"
+                      : "text-[#0F2920] hover:bg-slate-50"
                   }`}
                 >
                   বাংলা
@@ -539,10 +607,10 @@ export default function Header({
                     setOpen(false);
                   }}
                   aria-pressed={isEn}
-                  className={`rounded-lg px-2 py-2 font-semibold transition-colors cursor-pointer ${
+                  className={`rounded-[10px] py-2 font-semibold transition-colors cursor-pointer ${
                     isEn
-                      ? "bg-brand-600 text-white shadow-2xs"
-                      : "text-muted hover:text-brand-900"
+                      ? "bg-[#BCE2CD] text-[#0E3B25]"
+                      : "text-[#0F2920] hover:bg-slate-50"
                   }`}
                 >
                   EN
@@ -555,33 +623,45 @@ export default function Header({
                   }}
                   aria-pressed={isAr}
                   lang="ar"
-                  className={`rounded-lg px-2.5 py-2 font-bold transition-colors cursor-pointer ${
+                  className={`rounded-[10px] py-2 font-semibold transition-colors cursor-pointer ${
                     isAr
-                      ? "bg-brand-600 text-white shadow-2xs"
-                      : "text-muted hover:text-brand-900"
+                      ? "bg-[#BCE2CD] text-[#0E3B25]"
+                      : "text-[#0F2920] hover:bg-slate-50"
                   }`}
                 >
                   العربية
                 </button>
               </div>
+
               <Link
                 href={`${localePrefix}/trainee`}
                 onClick={() => setOpen(false)}
-                className="btn-glint-primary flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#008E48] to-[#006648] text-white font-bold text-xs shadow-[0_4px_12px_rgba(0,122,61,0.22)] text-center"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#FCE29E] hover:bg-[#F8D57E] border border-[#EAB308]/45 text-[#17201C] font-semibold text-[15px] shadow-2xs transition-colors cursor-pointer"
               >
-                {t("traineePortal") || (isEn ? "Trainee Portal" : "প্রশিক্ষণার্থী পোর্টাল")}
-              </Link>
-              <Link
-                href="/admin/login"
-                onClick={() => setOpen(false)}
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-sand bg-sand/40 text-brand-900 font-bold text-xs text-center"
-              >
-                {isEn ? "Admin" : "অ্যাডমিন"}
+                <svg
+                  className="size-4.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <span>
+                  {isEn
+                    ? "My Account"
+                    : isAr
+                      ? "حسابي"
+                      : "আমার অ্যাকাউন্ট"}
+                </span>
               </Link>
             </div>
-          </div>
+          </aside>
         </div>
       )}
-    </header>
+    </>
   );
 }
