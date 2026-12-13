@@ -5,7 +5,7 @@
 // Key Features: Large touch targets, instant feedback, automatic redirect to portal dashboard
 
 import React, { useState, useEffect, useRef, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import {
@@ -42,6 +42,7 @@ function handleDigitBeforeInput(e: React.FormEvent<HTMLInputElement>) {
 }
 
 function TraineeLoginContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const locale = useLocale() || "bn";
   const isEn = locale === "en";
@@ -61,9 +62,39 @@ function TraineeLoginContent() {
     Boolean(searchParams.get("token")),
   );
   const [message, setMessage] = useState<string | null>(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState("");
   const exchangedTokenRef = useRef<string | null>(null);
+
+  const nextParam = searchParams.get("next");
+  const safeRedirectTarget =
+    nextParam &&
+    /^\/(?:(?:bn|en|ar)\/)?trainee(?:\/|$)/.test(nextParam) &&
+    !nextParam.startsWith("//") &&
+    !nextParam.includes("/login")
+      ? nextParam
+      : `${prefix}/trainee`;
+
+  const completeLoginRedirect = React.useCallback(
+    (res?: Response | null, bodySessionToken?: string) => {
+      const headerToken = res?.headers.get("x-trainee-session-token") || "";
+      const token = bodySessionToken || headerToken;
+      if (token) {
+        setSessionToken(token);
+      }
+      setIsRedirecting(true);
+      router.replace(safeRedirectTarget);
+      if (typeof window !== "undefined") {
+        window.setTimeout(() => {
+          if (window.location.pathname.includes("/login")) {
+            window.location.replace(safeRedirectTarget);
+          }
+        }, 450);
+      }
+    },
+    [router, safeRedirectTarget],
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => setIsHydrated(true), 0);
@@ -98,9 +129,7 @@ function TraineeLoginContent() {
             setSessionToken(data.sessionToken);
           }
           setMessage("লগইন সফল হয়েছে! ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে...");
-          setTimeout(() => {
-            window.location.assign(`${prefix}/trainee`);
-          }, 400);
+          completeLoginRedirect(res, data.sessionToken);
         })
         .catch((err: unknown) => {
           setError(
@@ -117,12 +146,12 @@ function TraineeLoginContent() {
       if (existing) {
         traineeFetch("/api/trainee/dashboard")
           .then((res) => {
-            if (res.ok) window.location.assign(`${prefix}/trainee`);
+            if (res.ok) completeLoginRedirect(res);
           })
           .catch(() => {});
       }
     }
-  }, [searchParams, prefix]);
+  }, [searchParams, completeLoginRedirect]);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -199,14 +228,8 @@ function TraineeLoginContent() {
       if (!res.ok)
         throw new Error(data.message || "ভুল বা মেয়াদোত্তীর্ণ ওটিপি কোড।");
 
-      if (data.sessionToken) {
-        setSessionToken(data.sessionToken);
-      }
-
       setMessage("লগইন সফল হয়েছে! ড্যাশবোর্ডে প্রবেশ করা হচ্ছে...");
-      setTimeout(() => {
-        window.location.assign(`${prefix}/trainee`);
-      }, 300);
+      completeLoginRedirect(res, data.sessionToken);
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "ওটিপি যাচাই করা সম্ভব হয়নি।",
@@ -266,6 +289,7 @@ function TraineeLoginContent() {
     setIsLoading(true);
     setError(null);
     setMessage(null);
+    let entered = false;
     try {
       const res = await fetch("/api/auth/trainee/demo-login", {
         method: "POST",
@@ -276,17 +300,17 @@ function TraineeLoginContent() {
       if (!res.ok) {
         throw new Error(data?.message || "ডেমো ট্রেইনি লগইন এই মুহূর্তে সক্রিয় নয়।");
       }
-      if (data?.sessionToken) {
-        setSessionToken(data.sessionToken);
-      }
+      entered = true;
       setMessage("ডেমো ট্রেইনি হিসেবে লগইন সফল হয়েছে! প্রবেশ করা হচ্ছে...");
-      window.location.assign(`${prefix}/trainee`);
+      completeLoginRedirect(res, data?.sessionToken);
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "ডেমো ট্রেইনি লগইন ব্যর্থ হয়েছে।",
       );
     } finally {
-      setIsLoading(false);
+      if (!entered) {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -383,6 +407,14 @@ function TraineeLoginContent() {
               <span>✓</span>
               <span>{message}</span>
             </div>
+            {isRedirecting && (
+              <a
+                href={safeRedirectTarget}
+                className="inline-flex items-center justify-center rounded-lg bg-lime-400 text-[#041D14] px-3 py-1.5 text-xs font-bold hover:bg-lime-300 transition-colors w-fit"
+              >
+                {isEn ? "Open Trainee Dashboard →" : "ট্রেইনি ড্যাশবোর্ডে প্রবেশ করুন →"}
+              </a>
+            )}
           </div>
         )}
 

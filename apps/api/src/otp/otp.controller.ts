@@ -61,6 +61,7 @@ export class OtpController {
 
     if (result.sessionToken && res) {
       setTraineeSessionCookies(res, result.sessionToken);
+      res.setHeader("x-trainee-session-token", result.sessionToken);
     }
 
     const { sessionToken: _omitSessionToken, ...safeResult } = result;
@@ -77,6 +78,7 @@ export class OtpController {
     const result = await this.otpService.demoLoginTrainee(ip, userAgent);
     if (result.sessionToken && res) {
       setTraineeSessionCookies(res, result.sessionToken);
+      res.setHeader("x-trainee-session-token", result.sessionToken);
     }
     const { sessionToken: _omitSessionToken, ...safeResult } = result;
     return safeResult;
@@ -126,6 +128,7 @@ export class OtpController {
 
     if (result.sessionToken && res) {
       setTraineeSessionCookies(res, result.sessionToken);
+      res.setHeader("x-trainee-session-token", result.sessionToken);
     }
 
     const { sessionToken: _omitSessionToken, ...safeResult } = result;
