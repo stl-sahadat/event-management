@@ -193,8 +193,8 @@ export default function Header({
         visible ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      {/* Translucent Light Frosted Glass Bar matching Official As-Sunnah Header */}
-      <div className="w-full bg-white/92 supports-[backdrop-filter]:bg-white/75 backdrop-blur-md border-b border-white/40 px-4 sm:px-6 lg:px-8 py-3.5 shadow-[0_6px_28px_-6px_rgba(0,46,41,0.14)]">
+      {/* Subtle Translucent Light Frosted Glass Bar matching Official As-Sunnah Header */}
+      <div className="w-full bg-white/95 supports-[backdrop-filter]:bg-white/88 backdrop-blur-sm border-b border-emerald-950/10 px-4 sm:px-6 lg:px-8 py-3 shadow-[0_4px_20px_-6px_rgba(0,46,41,0.10)]">
         <div className="mx-auto w-full max-w-7xl flex items-center justify-between gap-4">
           {/* 1. Left: Official As-Sunnah Logo */}
           <Link
@@ -211,7 +211,7 @@ export default function Header({
               fontFamily:
                 "'UbuntuSans', 'Noto Sans Bengali', var(--font-noto-bengali), sans-serif",
             }}
-            className="hidden lg:flex items-center gap-4 xl:gap-6 text-[17px] xl:text-[18.5px] font-medium text-[#0B1713] antialiased"
+            className="hidden lg:flex items-center gap-4 xl:gap-6 text-[15.5px] xl:text-[16.5px] font-medium text-[#0B1713] antialiased"
             aria-label={isEn ? "Main Navigation" : isAr ? "التنقل الرئيسي" : "প্রধান নেভিগেশন"}
           >
             {navLinks.map((item) => {
