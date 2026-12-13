@@ -1,0 +1,7 @@
+name = "as-sunnah-event-management"
+pages_build_output_dir = "public"
+compatibility_date = "2026-04-01"
+
+[[services]]
+binding = "NEXT_WORKER"
+service = "as-sunnah-event-management"

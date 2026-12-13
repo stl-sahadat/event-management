@@ -57,6 +57,10 @@ CLOUDFLARE_DEPLOY=1 \
   ../../node_modules/.bin/opennextjs-cloudflare build
 
 ../../node_modules/.bin/wrangler deploy
+
+# Optional: Refresh Cloudflare Pages clean URL gateway (https://as-sunnah-event-management.pages.dev)
+cd ../../infra/cloudflare-pages
+../../node_modules/.bin/wrangler pages deploy public --branch=main
 ```
 
 ---

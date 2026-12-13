@@ -83,8 +83,9 @@ npm run dev
 ```
 
 ### Live Cloudflare Edge Endpoints
-- **Web Application:** `https://as-sunnah-event-management.on-page-demo-ecommerce-website-01.workers.dev`
-- **Edge API Worker:** `https://as-sunnah-event-api.on-page-demo-ecommerce-website-01.workers.dev`
+- **Clean Public Portal (Cloudflare Pages):** `https://as-sunnah-event-management.pages.dev`
+- **Web Worker Backend (`@opennextjs/cloudflare`):** `https://as-sunnah-event-management.on-page-demo-ecommerce-website-01.workers.dev`
+- **Edge API Worker (`D1`):** `https://as-sunnah-event-api.on-page-demo-ecommerce-website-01.workers.dev`
 
 ### Verification & Edge Deployment
 ```bash
